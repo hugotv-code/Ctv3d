@@ -1068,7 +1068,11 @@ function syncFs(){
   $('bFull').setAttribute('aria-label',on?'Salir de pantalla completa':'Pantalla completa'); $('bFull').title=on?'Salir de pantalla completa':'Pantalla completa';
   wake();
 }
+// v14: insertado en otra página (Google Sites) desde GitHub Pages, el recuadro no permite
+// pantalla completa real: se abre el modelo en una pestaña nueva.
+const enMarcoGithub=()=>window.self!==window.top && location.hostname.endsWith('.github.io');
 async function enterFs(){
+  if(enMarcoGithub() && window.open(location.href,'_blank')) return;
   const rq=app.requestFullscreen||app.webkitRequestFullscreen;
   if(rq && (document.fullscreenEnabled||document.webkitFullscreenEnabled)){
     try{ const p=rq.call(app); if(p&&p.then) await p; return; }catch(_){ /* el visor no la permite: se usa la versión simulada */ }
