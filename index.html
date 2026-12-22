@@ -180,7 +180,7 @@ h1{font-size:1.1rem}
   <div id="walkhud">
     <div class="wtxt"><b>Recorrido</b> · W A S D o flechas para caminar · mouse para mirar (un clic captura el cursor) · Shift corre · Esc sale</div>
     <div class="wrow"><label for="walkSpot">Ir a</label>
-      <select id="walkSpot"><option value="sala">Sala</option><option value="acceso">Acceso y escalera de entrada</option><option value="rampa">Calle y rampa</option><option value="cochera">Cochera</option><option value="terraza">Terraza</option><option value="mezz">Mezzanine</option><option value="tap2">Tapanco R02</option><option value="tap3">Tapanco R03</option><option value="r04">Recámara 04</option><option value="taller">Taller</option><option value="maq">Cuarto de máquinas</option></select>
+      <select id="walkSpot"><option value="sala">Sala</option><option value="acceso">Acceso y escalera de entrada</option><option value="rampa">Calle y rampa</option><option value="cochera">Cochera</option><option value="terraza">Terraza</option><option value="mezz">Mezzanine</option><option value="tap2">Tapanco Recámara 02</option><option value="tap3">Tapanco Recámara 03</option><option value="r04">Recámara 04</option><option value="taller">Taller</option><option value="maq">Cuarto de máquinas</option></select>
       <span id="walkLvl"></span><button id="bWalkExit">Salir</button></div>
   </div>
   <div id="joy"><i></i></div>
@@ -575,6 +575,10 @@ mb(2.06,2.96,17.73,18.22,0,0.86); cyl(2.50,18.00,0.86,0.93,0.18,M.china);
 mb(2.03,2.94,10.70,11.15,0,0.86); cyl(2.50,10.92,0.86,0.93,0.18,M.china);
 mb(3.08,5.85,17.60,18.22,0,2.30); mb(3.08,5.85,10.70,11.25,0,2.30);
 
+// v17: dos fregaderos en la barra poniente, cada uno con su llave
+[[6.85,7.73],[7.75,8.62]].forEach(([a,b])=>{ box(gm,0.36,0.82,a+0.05,b-0.05,0.90,0.915,M.mull,false); const m=(a+b)/2;
+  box(gm,0.20,0.26,m-0.03,m+0.03,0.90,1.18,M.steel||M.appl,false); box(gm,0.20,0.46,m-0.02,m+0.02,1.16,1.20,M.appl,false); });
+
 // Ventanas altas en el eje H (14 piezas en 3 grupos, de la fachada este y el corte C): z 4.49 → 5.13
 (function(){
   const g1=[5.03,5.88,7.09,8.31,9.48], g2=[10.73,11.90,13.09,14.34,15.53,16.75], g3=[18.66,19.83,21.05,22.27,23.49,24.63];
@@ -702,6 +706,14 @@ W(ge,[2.40,18.30],[7.21,18.30],0.16,ZB,-0.22,{mat:M.wall});
 box(ge,3.78,5.78,20.96,23.00,ZB,ZB+0.45,M.wallIn); box(ge,3.25,3.72,22.55,23.00,ZB,ZB+0.50,M.exist); box(ge,5.84,6.31,22.55,23.00,ZB,ZB+0.50,M.exist);
 box(ge,2.50,6.98,18.40,19.00,ZB,ZB+2.30,M.exist);
 box(ge,0.20,0.80,17.55,18.15,-3.78,-3.68,M.mull);
+// v17: Boiler 1 (arriba de la salida de W.C.), bomba, hidroneumático y drenaje
+(function(){
+  const c=(x,y,z0,z1,r,mat)=>{ const m=addMesh(ge,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; };
+  c(0.45,17.90,-2.45,-1.25,0.25,M.tank);
+  box(ge,9.00,9.55,11.20,11.55,-2.6,-2.30,M.mull);                       // bomba
+  c(10.25,11.45,-2.6,-1.45,0.32,M.appl);                                  // hidroneumático
+  c(10.20,12.90,-2.6,-2.585,0.12,M.mull);                                 // drenaje de piso
+})();
 // Baño de R04 (provisional, como en la planta baja): lavabo, regadera con cancel y sanitario
 box(ge,0.11,0.63,20.10,20.95,ZB,ZB+0.85,M.bedF); box(ge,0.09,0.65,20.08,20.97,ZB+0.85,ZB+0.88,M.pillow);
 box(ge,0.11,1.22,18.62,19.68,ZB,ZB+0.04,M.conc);
@@ -852,8 +864,8 @@ function label(text,x,y,z){
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
   sp.scale.set(2.8,0.7,1); sp.position.copy(V(x,y,z)); sp.userData.up = z>=0; sp.renderOrder=10; G.labels.add(sp);
 }
-[['Estar y cocina',3.5,5.5,1.5],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco R02',4.4,17.1,3.9],['Tapanco R03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
- ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Baños',10.6,13.7,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['P15 · 2.70×2.10',10.25,15.22,-1.0],['Descanso',6.58,0.38,1.0],['Tanque de gas LP 480 L',7.76,-1.5,-2.8],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
+[['Sala',3.0,2.1,1.5],['Cocina',2.6,8.4,1.5],['Comedor',2.94,5.43,1.3],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco Recámara 02',4.4,17.1,3.9],['Tapanco Recámara 03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
+ ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['P15 · 2.70×2.10',10.25,15.22,-1.0],['Tanque de gas LP 480 L',7.76,-1.5,-2.8],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
 const TAGS=[["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,19.55],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.15,12.37],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
@@ -889,16 +901,18 @@ function tagSprite(text,x,y,z,dark,grp){
 })();
 
 // Muebles que requieren servicios (y dudas por confirmar, con ¿n?)
-[['Estufa',1.96,9.98,1.35],['Refrigerador',3.63,9.95,2.1],['Fregadero doble',2.43,6.62,1.3],['Café',0.42,5.14,1.25],
- ['S · sanitario',9.33,11.08,1.0],['M · mingitorio',8.88,11.88,1.35],['L · lavabo',12.28,11.29,1.2],
- ['T-P · tallador con pileta',10.15,14.72,1.2],['Lavadora',10.98,14.72,1.55],['Secadora',11.97,14.72,1.2],['B2 · Boiler 2',12.23,12.42,1.65],
- ['Regadera R1',0.69,20.55,1.2],['Sanitario R1',0.55,18.85,0.9],['Lavabo R1',2.82,18.72,1.25],
- ['Regadera R2',0.60,17.55,1.2],['Sanitario R2',1.51,17.80,0.9],['Lavabo R2',2.50,18.00,1.45],
- ['Regadera R3',0.50,11.40,1.2],['Sanitario R3',1.52,11.10,0.9],['Lavabo R3',2.50,10.92,1.45],
- ['Escritorio oficina',8.70,17.60,1.15],
- ['Regadera R4',0.66,19.15,-1.9],['Sanitario R4',1.92,18.90,-2.1],['Lavabo R4',0.37,20.52,-1.7],
- ['Salida W.C. existente',0.50,17.85,-3.2],['Cisternas 2×5,000 L',9.9,9.69,0.0]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
-[['¿1?',0.60,8.20,1.3],['¿2?',0.30,1.83,1.1],['¿3?',7.29,18.47,1.3],['¿3?',7.29,21.19,1.3],['¿4?',2.94,5.43,1.1],['¿5?',10.11,10.80,0.9]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,false,G.equip));
+[['Estufa',1.96,9.98,1.35],['Refrigerador',3.63,9.95,2.1],['Fregadero doble',2.43,6.62,1.3],['Fregadero',0.55,7.29,1.3],['Fregadero',0.55,8.19,1.65],
+ ['Café · agua para beber',0.42,5.14,1.25],
+ ['Sanitario',9.33,11.08,1.0],['Mingitorio',8.88,11.88,1.35],['Lavabo',12.28,11.29,1.2],
+ ['Tallador con pileta',10.15,14.72,1.2],['Lavadora / secadora',10.98,14.72,1.55],['Secadora',11.97,14.72,1.2],['Boiler 2',12.23,12.42,1.65],
+ ['Regadera Recámara 01',0.69,20.55,1.2],['Sanitario Recámara 01',0.55,18.85,0.9],['Lavabo Recámara 01',2.82,18.72,1.25],
+ ['Regadera Recámara 02',0.60,17.55,1.2],['Sanitario Recámara 02',1.51,17.80,0.9],['Lavabo Recámara 02',2.50,18.00,1.45],
+ ['Regadera Recámara 03',0.50,11.40,1.2],['Sanitario Recámara 03',1.52,11.10,0.9],['Lavabo Recámara 03',2.50,10.92,1.45],
+ ['Escritorio oficina',8.70,17.60,1.15],['Escritorio',8.60,5.26,1.2],['Escritorio',14.1,7.9,0.95],
+ ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
+ ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
+ ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje',10.20,12.90,-2.3],['Cisternas 2×5,000 L',9.9,9.69,0.0]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+[['¿3?',7.29,18.47,1.3],['¿3?',7.29,21.19,1.3],['¿5?',10.11,10.80,0.9]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,false,G.equip));
 G.equip.visible=false;
 
 // ===== UI =====
