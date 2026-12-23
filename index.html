@@ -222,6 +222,8 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tExt" checked>Muros exteriores</label>
       <label class="tog"><input type="checkbox" id="tAxes">Ejes</label>
     </div>
+    <div class="sub">Autos en la cochera</div>
+    <div class="grid"><label class="tog"><input type="checkbox" id="tAutos">Puertas y portón abiertos</label></div>
     <div class="sub">Piso de cochera</div>
     <div class="grid">
       <button id="bCochO" aria-pressed="true" title="Como en el plano: autos a −0.25 y franja a +0.06">Original</button>
@@ -483,7 +485,7 @@ const pendS=(PSEG.zb-(-0.20))/(PSEG.yr-2.0), pisoS=y=>y<PSEG.yr ? -0.20+pendS*(y
   walkables.push(addMesh(cochS,geo,M.garage)); }
 walkables.push(box(cochS,10.09,11.40,6.32,6.62,PSEG.zb,(PSEG.zb+0.06)/2,M.garage));   // escalón intermedio frente a P2
 box(cochS,10.09,17.14,6.16,6.30,PSEG.zb-0.004,PSEG.zb+0.008,M.mull);                   // rejilla de drenaje
-[12.5,15.4].forEach(x=>box(cochS,x-0.8,x+0.8,5.52,5.67,pisoS(5.6),pisoS(5.6)+0.10,M.wood));   // topes de llanta
+[12.09,15.11].forEach(x=>box(cochS,x-0.8,x+0.8,5.52,5.67,pisoS(5.6),pisoS(5.6)+0.10,M.wood));   // topes de llanta
 box(gm,10.02,17.21,-0.07,0.07,-0.62,-0.25,M.garage,false);   // dala bajo el muro del eje 1 (el umbral baja a −0.385)
 
 // Perímetro oeste, sur y norte
@@ -646,17 +648,36 @@ mb(3.08,5.85,17.60,18.22,0,2.30); mb(3.08,5.85,10.70,11.25,0,2.30);
   const m=addMesh(gm,new THREE.ExtrudeGeometry(sh,{depth:0.13,bevelEnabled:false}),M.wall); m.position.z=-(y+0.065); extWalls.push(m);
 });
 
-// Escalera de entrada (corte B): 23 escalones de 0.30 m desde y = 1.24 hacia la calle, con descanso semicircular
+// Escalera de acceso en U (plantas y Corte C): 25 peraltes de 0.152 m, del firme (0.00) al patio poniente (−3.80).
+// 1–14 bajan al sur por el tramo este, 15–18 giran en abanico, 19–24 bajan al norte por el tramo oeste; el 25 es el piso del patio.
+const ESC={r:3.80/25, t:(1.24+5.70)/14, y0:1.24};
+const escZ=y=>-Math.min(Math.max(Math.ceil((ESC.y0-y)/ESC.t-1e-6),1),14)*ESC.r;   // huella del tramo este en y
 (function(){
-  const n=23, t=0.30, r=3.8/23, y0=1.24;
-  for(let i=1;i<=n;i++){
-    const ya=y0-i*t, yb=y0-(i-1)*t, zt=-i*r;
-    if(yb>-2.85 && ya<0.05){ box(gm,8.20,9.29,ya,yb,-4.3,zt,M.step); box(gm,7.36,8.20,ya,yb,zt-0.2,zt,M.step); }   // sobre el nicho del gas: solo la losa del peldaño
-    else box(gm,7.36,9.29,ya,yb,-4.3,zt,M.step);
+  const {r,t,y0}=ESC, F=-4.3;
+  for(let k=1;k<=14;k++){
+    const ya=y0-k*t, yb=ya+t, z=-k*r, xw=yb>-0.1?7.27:7.41;
+    if(yb>-2.88 && ya<0.10){ box(gm,8.41,9.36,ya,yb,F,z,M.step); box(gm,xw,8.41,ya,yb,z-0.2,z,M.step); }   // sobre el nicho del gas: solo losa
+    else box(gm,xw,9.36,ya,yb,F,z,M.step);
+    stepNum(k,8.40,(ya+yb)/2,z+0.012,gm);
+    const pa=Math.max(ya,-5.70), pb=Math.min(yb,-0.11);
+    if(pb>pa) box(gm,7.11,7.41,pa,pb,z-0.30,z+0.27,M.wall);      // murete central entre los dos tramos
   }
-  const cx=7.74, cy=y0-n*t, R=1.97, pts=[[cx-R,cy]];
-  for(let k=0;k<=24;k++){ const a=Math.PI+Math.PI*k/24; pts.push([cx+R*Math.cos(a), cy+R*Math.sin(a)]); }
-  slabP(gm,pts,-3.8,0.25,M.step);
+  // abanico: arcos del muro curvo (este: centro 7.25,−4.80; oeste: centro 7.25,−5.71)
+  const arc=(cx,cy,R,a0,a1,n=8)=>{ const p=[]; for(let i=0;i<=n;i++){ const a=(a0+(a1-a0)*i/n)*Math.PI/180; p.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]); } return p; };
+  const E=(R,a0,a1)=>arc(7.25,-4.80,R,a0,a1), O=(R,a0,a1)=>arc(7.25,-5.71,R,a0,a1);
+  const C=[7.11,-5.70], aE=-25.4, aSE=-52.2, aSO=-138.4;
+  const win=[[C,...E(2.12,aSE,aE)],[C,...O(1.20,-96.7,-90),...E(2.12,-90,aSE)],[C,...O(1.20,aSO,-96.7)],[C,...O(1.20,-180,aSO)]];
+  const num=[[8.35,-5.98],[7.72,-6.45],[6.82,-6.45],[6.45,-5.98]];
+  win.forEach((p,i)=>{ const k=15+i, z=-k*r; slabP(gm,p,z,z-F,M.step); stepNum(k,num[i][0],num[i][1],z+0.012,gm); });
+  // muro curvo de 0.30, escalonado con las huellas (+0.15)
+  const muro=(pin,pout,k)=>slabP(gm,[...pin,...pout.reverse()],-k*r+0.15,-k*r+0.15-F,M.wall);
+  box(gm,9.37,9.67,-4.80,-4.21,F,-11*r+0.15,M.wall);
+  muro(E(2.12,-10.9,0),E(2.42,-10.9,0),13); muro(E(2.12,aE,-10.9),E(2.42,aE,-10.9),14);
+  muro(E(2.12,aSE,aE),E(2.42,aSE,aE),15); muro(E(2.12,-90,aSE),E(2.42,-90,aSE),16);
+  muro(O(1.20,aSO,-90),O(1.50,aSO,-90),17); muro(O(1.20,-180,aSO),O(1.50,-180,aSO),18);
+  // tramo oeste
+  const tw=(5.70-2.73)/6;
+  for(let k=19;k<=24;k++){ const ya=-5.70+(k-19)*tw, z=-k*r; box(gm,5.90,7.11,ya,ya+tw,F,z,M.step); stepNum(k,6.50,ya+tw/2,z+0.012,gm); }
 })();
 
 // Tapancos de Recámara 02 y 03 (nivel +2.44): escalera de 9 escalones por el muro oeste, cama matrimonial arriba
@@ -705,18 +726,22 @@ W(ge,[0,18.30],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.
 W(ge,[0,2.55],[0,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,noTag:true,wins:[[4.36,5.95,1.07,2.33],[6.78,8.37,1.07,2.33],[14.96,15.91,2.44,3.00]]});   // ventanas existentes (fachada oeste)
 W(ge,[7.21,0.20],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist});          // el muro este llega hasta el nicho del gas
 // Nicho del tanque de gas LP (480 L) bajo la escalera de entrada, puerta al oeste
-const nTop=(x,y)=>-Math.min(Math.max(Math.ceil((1.24-y)/0.30),1),23)*3.8/23-0.2;
-const sTop=(x,y)=>-Math.min(Math.max(Math.ceil((1.24-y)/0.30),1),23)*3.8/23;
-W(ge,[7.21,0.20],[7.21,-2.86],TE,-3.78,nTop,{mat:M.exist,doors:[[-1.65,-0.45,1.8,'Puerta del nicho de gas · 1.20×1.80 (supuesta)']]});
-W(ge,[7.21,-2.86],[7.21,-5.61],TE,-3.78,sTop,{mat:M.exist});                   // muro de contención bajo la escalera
-W(ge,[7.21,0.0],[8.41,0.0],0.15,-3.78,nTop,{mat:M.exist});
-W(ge,[7.21,-2.80],[8.41,-2.80],0.15,-3.78,nTop,{mat:M.exist});
-W(ge,[8.30,0.0],[8.30,-2.80],0.15,-3.78,nTop,{mat:M.exist});
+const ZN=-3.09, nTop=(x,y)=>escZ(y)-0.2, sTop=(x,y)=>escZ(y)-0.05;
+W(ge,[7.21,0.20],[7.21,-0.11],TE,-3.9,nTop,{mat:M.exist});
+W(ge,[7.21,-0.11],[7.21,-2.73],TE,-3.9,ZN+0.07,{mat:M.exist}); W(ge,[7.21,-0.11],[7.21,-2.73],TE,-1.65,(x,y)=>escZ(y)-0.2,{mat:M.exist});
+W(ge,[7.21,-2.73],[7.21,-5.70],TE,-3.9,sTop,{mat:M.exist});                    // muro de contención bajo la escalera
+W(ge,[7.21,0.0],[8.41,0.0],0.20,-3.6,()=>escZ(0)-0.2,{mat:M.exist});
+W(ge,[7.21,-2.80],[8.41,-2.80],0.15,-3.6,()=>escZ(-2.80)-0.2,{mat:M.exist});
+W(ge,[8.30,0.0],[8.30,-2.80],0.20,-3.6,nTop,{mat:M.exist});
+slab(ge,[7.21,8.41,-2.88,0.10],ZN,0.15,M.conc);
+// puertas del nicho: dos hojas con rejillas (fachada oeste y Corte C)
+[[-1.40,-0.13],[-2.71,-1.44]].forEach(([p,q])=>{ box(ge,7.12,7.16,p,q,ZN+0.07,-1.65,M.appl); for(let i=0;i<9;i++){ const z=ZN+0.18+i*0.135; box(ge,7.095,7.12,p+0.12,q-0.12,z,z+0.07,M.mull,false); } });
+openings.push({k:'d',p:[7.11,-1.42],z:-2.35,tag:'Puerta del nicho de gas · 2.62×1.37 · con rejillas'});
 (function(){
-  const tk=new THREE.Mesh(new THREE.CylinderGeometry(0.285,0.285,1.5,28),M.tank); tk.rotation.x=Math.PI/2; tk.position.copy(V(7.76,-1.5,-3.78+0.55)); tk.castShadow=true; ge.add(tk);
-  [-0.75,0.75].forEach(dy=>{ const c=new THREE.Mesh(new THREE.SphereGeometry(0.285,24,14),M.tank); c.scale.set(1,1,0.55); c.position.copy(V(7.76,-1.5+dy,-3.78+0.55)); ge.add(c); });
-  box(ge,7.55,7.97,-2.2,-1.9,-3.78,-3.78+0.2,M.conc,false); box(ge,7.55,7.97,-1.1,-0.8,-3.78,-3.78+0.2,M.conc,false);
-  colliders.push({x0:7.45,x1:8.05,y0:-2.4,y1:-0.6,zlo:-3.78,zhi:-2.9,g:ge});
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(0.285,0.285,1.5,28),M.tank); tk.rotation.x=Math.PI/2; tk.position.copy(V(7.76,-1.5,ZN+0.50)); tk.castShadow=true; ge.add(tk);
+  [-0.75,0.75].forEach(dy=>{ const c=new THREE.Mesh(new THREE.SphereGeometry(0.285,24,14),M.tank); c.scale.set(1,1,0.55); c.position.copy(V(7.76,-1.5+dy,ZN+0.50)); ge.add(c); });
+  box(ge,7.55,7.97,-2.2,-1.9,ZN,ZN+0.22,M.conc,false); box(ge,7.55,7.97,-1.1,-0.8,ZN,ZN+0.22,M.conc,false);
+  colliders.push({x0:7.45,x1:8.05,y0:-2.4,y1:-0.6,zlo:ZN,zhi:-2.2,g:ge});
 })();
 // Vigas H bajo la losa (las líneas dobles del plano en y = 6.56, 10.56, 14.38 y 17.19)
 M.steel=mk(0x6d7580,{roughness:.45,metalness:.55});
@@ -821,7 +846,36 @@ roofPoly([[7.21,ys(7.21)],[17.84,ys(17.84)],[17.84,15.33],[9.66,15.33],[9.66,24.
 
 // ===== Autos de referencia =====
 function car(x,y,z){ const g=new THREE.Group(); box(g,-0.9,0.9,-2.25,2.25,0.25,0.85,M.car); box(g,-0.8,0.8,-1.0,1.0,0.85,1.4,M.car); g.position.copy(V(x,y,z)); gm.add(g); return g; }
-const autos=[[car(12.5,3.7,-0.25),3.7],[car(15.4,3.7,-0.25),3.7]];
+// Sienna 2011–2020 (5.085 × 1.985 × 1.765, entre ejes 3.03) y Sequoia 2008–2022 (5.21 × 2.03 × 1.895, entre ejes 3.10).
+// Largo, ancho, alto y entre ejes de ficha; puertas y portón trasero, medidas estimadas. Origen al centro, frente al norte.
+M.cSie=mk(0xb4bcc4,{roughness:.35,metalness:.3}); M.cSeq=mk(0x5b6b7c,{roughness:.35,metalness:.3}); M.cVid=mk(0x20272e,{roughness:.15}); M.cLlan=mk(0x1b1b1c); M.cFar=mk(0xf4f1e2); M.cCal=mk(0xb3261e);
+const abiertos=[];
+function vehiculo(o){
+  const g=new THREE.Group(), ab=new THREE.Group(), hw=o.W/2, hl=o.L/2; gm.add(g); g.add(ab); abiertos.push(ab);
+  const perfil=(pts,w,mat)=>{ const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:w,bevelEnabled:false}); geo.rotateY(Math.PI/2); geo.translate(-w/2,0,0); return addMesh(g,geo,mat); };
+  perfil(o.cuerpo,o.W,o.mat); perfil(o.cabina,o.W-0.22,M.cVid);
+  box(g,-hw+0.14,hw-0.14,o.techo[0],o.techo[1],o.H-0.06,o.H,o.mat);
+  o.postes.forEach(y=>[-1,1].forEach(s=>box(g,s>0?hw-0.13:-hw+0.09,s>0?hw-0.09:-hw+0.13,y-0.05,y+0.05,o.cint,o.H-0.05,o.mat,false)));
+  [o.ejeD,o.ejeD-o.EE].forEach(y=>[-1,1].forEach(s=>{ const m=addMesh(g,new THREE.CylinderGeometry(o.R,o.R,0.24,28),M.cLlan); m.rotation.z=Math.PI/2; m.position.copy(V(s*(hw-0.11),y,o.R));
+    const c=addMesh(g,new THREE.CylinderGeometry(o.R*0.6,o.R*0.6,0.26,20),M.appl,false); c.rotation.z=Math.PI/2; c.position.copy(m.position); }));
+  [-1,1].forEach(s=>{ const x=s*(hw-0.26); box(g,x-0.18,x+0.18,hl-0.10,hl-0.01,o.faro,o.faro+0.16,M.cFar,false); box(g,x+s*0.12-0.09,x+s*0.12+0.09,-hl-0.01,-hl+0.05,o.faro+0.05,o.faro+0.40,M.cCal,false);
+    box(g,s>0?hw:-hw-0.17,s>0?hw+0.17:-hw,o.bis-0.10,o.bis+0.02,o.cint,o.cint+0.20,o.mat,false); });   // espejos
+  // puertas abiertas: hojas con bisagra al frente, corrediza (Sienna) y portón trasero
+  const hoja=(s,y,l,ang)=>{ const p=new THREE.Group(); p.position.copy(V(s*hw,y,0)); p.rotation.y=s*ang*Math.PI/180; ab.add(p); box(p,-0.04,0.04,-l,0,o.pz,o.cint,o.mat); box(p,-0.02,0.02,-l,-l*0.18,o.cint,o.H-0.14,M.cVid,false); };
+  const hueco=(s,y,l)=>box(ab,s>0?hw-0.02:-hw-0.012,s>0?hw+0.012:-hw+0.02,y-l,y,o.pz,o.cint,M.cLlan,false);
+  [-1,1].forEach(s=>{ hoja(s,o.bis,o.pd,o.ang); hueco(s,o.bis,o.pd);
+    const y2=o.bis-o.pd-0.04; hueco(s,y2,o.pt);
+    if(o.corrediza) box(ab,s>0?hw+0.05:-hw-0.13,s>0?hw+0.13:-hw-0.05,y2-o.pt-0.85,y2-0.85,o.pz,o.H-0.25,o.mat); else hoja(s,y2,o.pt,o.ang); });
+  const pt=new THREE.Group(); pt.position.copy(V(0,-hl+o.pv,o.H-0.04)); pt.rotation.x=-8*Math.PI/180; ab.add(pt); box(pt,-hw+0.16,hw-0.16,-o.pl,0,-0.05,0.03,o.mat);
+  return g;
+}
+const FR=6.25;   // defensa delantera: 27 cm antes del borde de la franja (y=6.52)
+const sienna=vehiculo({L:5.085,W:1.985,H:1.765,EE:3.03,R:0.35,ejeD:1.56,mat:M.cSie,cint:1.02,pz:0.32,faro:0.68,bis:1.05,pd:1.15,pt:0.95,corrediza:true,ang:58,pv:0.28,pl:1.12,techo:[-2.24,0.42],postes:[-1.15,-0.12],
+  cuerpo:[[-2.54,0.28],[2.50,0.28],[2.54,0.62],[2.40,0.84],[1.75,0.99],[0.95,1.04],[-2.50,1.06],[-2.54,0.95]],cabina:[[-2.48,1.04],[1.62,1.00],[0.62,1.64],[0.30,1.73],[-2.10,1.73],[-2.28,1.66]]});
+const sequoia=vehiculo({L:5.21,W:2.03,H:1.895,EE:3.10,R:0.39,ejeD:1.64,mat:M.cSeq,cint:1.16,pz:0.45,faro:0.84,bis:1.02,pd:1.12,pt:0.95,corrediza:false,ang:58,pv:0.18,pl:1.05,techo:[-2.40,0.28],postes:[-1.12,-0.12],
+  cuerpo:[[-2.605,0.45],[2.56,0.45],[2.605,0.95],[2.48,1.08],[1.25,1.17],[-2.56,1.20],[-2.605,1.08]],cabina:[[-2.55,1.18],[1.12,1.16],[0.50,1.76],[0.18,1.86],[-2.28,1.86],[-2.42,1.78]]});
+const autos=[[sienna,12.09,FR-5.085/2],[sequoia,15.11,FR-5.21/2]];
+autos.forEach(([a,x,y])=>a.position.copy(V(x,y,-0.25)));
 car(1.9,-3.7,-3.6); car(4.2,-3.7,-3.6);
 
 // ===== TERRENO =====
@@ -842,6 +896,10 @@ function rampZ(y){
 }
 const sstep=(a,b,v)=>{ const t=Math.min(Math.max((v-a)/(b-a),0),1); return t*t*(3-2*t); };
 function terrainZ(x,y){
+  const z=terrainZ1(x,y);
+  return (x>7.1 && x<9.95 && y>-7.6 && y<1.2) ? Math.min(z,(y<-5.7 ? -16*ESC.r : escZ(y))-0.06) : z;
+}
+function terrainZ1(x,y){
   let z0=terrainZ0(x,y);
   // patio y fosa de la escalera frente al taller (NPT −3.79 / −4.00 en el plano)
   { const px = x<-0.1 ? -0.1-x : (x>9.4 ? x-9.4 : 0), py = y>2.4 ? y-2.4 : 0;
@@ -902,7 +960,7 @@ function label(text,x,y,z){
   sp.scale.set(2.8,0.7,1); sp.position.copy(V(x,y,z)); sp.userData.up = z>=0; sp.renderOrder=10; G.labels.add(sp);
 }
 [['Sala',3.0,2.1,1.5],['Closet',4.7,19.85,1.9],['Closet',4.45,17.9,1.5],['Closet',4.45,10.9,1.5],['Closet',4.7,18.7,-1.6],['Cocina',2.6,8.4,1.5],['Comedor',2.94,5.43,1.3],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco Recámara 02',4.4,17.1,3.9],['Tapanco Recámara 03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
- ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.8],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
+ ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.0],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
 const TAGS=[["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
@@ -941,14 +999,14 @@ function tagSprite(text,x,y,z,dark,grp){
 [['Estufa',1.96,9.98,1.35],['Refrigerador',3.63,9.95,2.1],['Fregadero doble',2.43,6.62,1.3],['Fregadero',0.55,7.29,1.3],['Fregadero',0.55,8.19,1.65],
  ['Café · agua para beber',0.42,5.14,1.25],
  ['Sanitario',9.33,11.08,1.0],['Mingitorio',10.11,10.80,1.45],['Lavabo de esquina',8.88,11.88,1.2],['Lavabo',12.28,11.29,1.2],
- ['Tallador con pileta',10.15,14.72,1.2],['Lavadora',10.98,14.72,1.55],['Secadora',11.97,14.72,1.2],['Boiler 2',12.23,12.42,1.65],
+ ['Tallador con pileta',10.15,14.72,1.2],['Lavadora',10.98,14.72,1.55],['Secadora de gas',11.97,14.72,1.2],['Boiler 2',12.23,12.42,1.65],
  ['Regadera Recámara 01',0.69,20.55,1.2],['Sanitario Recámara 01',0.55,18.85,0.9],['Lavabo Recámara 01',2.82,18.72,1.25],
  ['Regadera Recámara 02',0.60,17.55,1.2],['Sanitario Recámara 02',1.51,17.80,0.9],['Lavabo Recámara 02',2.50,18.00,1.45],
  ['Regadera Recámara 03',0.50,11.40,1.2],['Sanitario Recámara 03',1.52,11.10,0.9],['Lavabo Recámara 03',2.50,10.92,1.45],
- ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples',14.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],
+ ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples',14.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],['Mud',12.12,7.90,0.95],
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
- ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-0.6],['Cisterna 2 · 5,000 L',11.29,9.69,-0.6],['Tanque de gas LP · 480 L',7.76,-1.5,-2.7],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+ ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-0.6],['Cisterna 2 · 5,000 L',11.29,9.69,-0.6],['Tanque de gas LP · 480 L',7.76,-1.5,-2.45],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
 tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
 const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
@@ -969,6 +1027,7 @@ $('tExist').onchange = e=>G.exist.visible=e.target.checked;
 $('tTerrain').onchange = e=>G.terrain.visible=e.target.checked;
 $('tLabels').onchange = e=>G.labels.visible=e.target.checked;
 $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
+$('tAutos').onchange = e=>abiertos.forEach(g=>g.visible=e.target.checked); abiertos.forEach(g=>g.visible=false);
 $('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis;
 G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
 function setCochera(k){
@@ -976,9 +1035,7 @@ function setCochera(k){
   cochO.visible=rampO.visible=o; cochP.visible=rampP.visible=p; cochS.visible=rampS.visible=s;
   const dz=PCOCH.z1+0.25, m=(PCOCH.z1-PCOCH.z0)/(PCOCH.y1-PCOCH.y0);
   cochM.position.y=dz;
-  const ya=s ? 4.05 : 3.7;   // en la opción segura el auto avanza hasta el tope
-  const za=o ? -0.25 : (p ? PCOCH.z0+m*(ya-PCOCH.y0) : pisoS(ya)), ra=o ? 0 : Math.atan(p ? m : pendS);
-  autos.forEach(([a])=>{ a.position.y=za; a.position.z=-ya; a.rotation.x=ra; });
+  autos.forEach(([a,x,y])=>{ a.position.copy(V(x,y,o ? -0.25 : (p ? PCOCH.z0+m*(y-PCOCH.y0) : pisoS(y)))); a.rotation.x=o ? 0 : Math.atan(p ? m : pendS); });
   G.equip.children.forEach(sp=>{ if(sp.userData.cochY!==undefined) sp.position.y=sp.userData.cochY+dz; });
   tagRejilla.userData.off=!s; applyVis();
   [['bCochO',o],['bCochP',p],['bCochS',s]].forEach(([id,on])=>$(id).setAttribute('aria-pressed',String(on)));
