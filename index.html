@@ -246,9 +246,10 @@ h1{font-size:1.1rem}
   <section class="sheet" id="sh-etiq" role="dialog" aria-label="Etiquetas">
     <div class="shead"><i class="grab"></i><h2>Etiquetas</h2><button class="sx" aria-label="Cerrar">✕</button></div>
     <div class="grid">
-      <label class="tog"><input type="checkbox" id="tLabels" checked>Etiquetas de espacios</label>
-      <label class="tog"><input type="checkbox" id="tOpen">Etiquetas de puertas y ventanas</label>
-      <label class="tog"><input type="checkbox" id="tEquip">Muebles con servicios</label>
+      <label class="tog"><input type="checkbox" id="tLabels" checked>Espacios</label>
+      <label class="tog"><input type="checkbox" id="tOpen">Puertas y ventanas</label>
+      <label class="tog"><input type="checkbox" id="tEquip"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#1f7a55"></i>Muebles con servicios, planta alta</label>
+      <label class="tog"><input type="checkbox" id="tEquipB"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#7a4aa8"></i>Muebles con servicios, planta baja</label>
     </div>
   </section>
 
@@ -578,6 +579,7 @@ const mb=(x0,x1,y0,y1,z0,z1,mat)=>box(gf,x0,x1,y0,y1,z0,z1,mat||M.wood);
 // cocina: barra poniente, estufa, refrigerador, alacena, tarja doble en la isla, bancos, café
 mb(0.07,0.89,6.05,10.45,0,0.90,M.wallIn); mb(0.89,2.60,9.80,10.45,0,0.90,M.wallIn);
 mb(1.48,2.44,9.68,10.29,0.90,0.94,M.mull);
+mb(1.53,2.47,9.72,10.45,1.65,1.80,M.appl); mb(1.85,2.15,10.15,10.45,1.80,3.75,M.appl);   // campana (línea punteada sobre la estufa) y su ducto
 mb(3.15,4.12,9.47,10.42,0,1.85,M.appl); mb(4.73,5.87,9.90,10.45,0,2.30);
 [[6.24,6.60],[6.66,7.02]].forEach(([a,b])=>mb(2.20,2.66,a,b,0.96,0.98,M.mull));
 [8.10,7.60,7.10,6.60].forEach(y=>cyl(3.90,y,0,0.70,0.20,M.wood));
@@ -908,7 +910,7 @@ function tagSprite(text,x,y,z,dark,grp){
   const m=document.createElement('canvas').getContext('2d'); m.font='600 34px Inter, Arial, sans-serif';
   const w=Math.ceil(m.measureText(text).width)+30, c=document.createElement('canvas'); c.width=w; c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle=dark?'rgba(36,86,120,.92)':'rgba(176,72,34,.92)';
+  g.fillStyle=grp===G.equip ? (z>=-0.1?'rgba(31,122,85,.94)':'rgba(122,74,168,.94)') : (dark?'rgba(36,86,120,.92)':'rgba(176,72,34,.92)');   // servicios: verde = planta alta, morado = planta baja
   g.beginPath(); g.roundRect ? g.roundRect(2,6,w-4,52,10) : g.rect(2,6,w-4,52); g.fill();
   g.fillStyle='#fff'; g.font='600 34px Inter, Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,33);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
@@ -946,7 +948,7 @@ function tagSprite(text,x,y,z,dark,grp){
  ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples',14.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
- ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje',10.20,12.90,-2.3],['Cisternas 2×5,000 L',9.9,9.69,0.0]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+ ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-0.6],['Cisterna 2 · 5,000 L',11.29,9.69,-0.6],['Tanque de gas LP · 480 L',7.76,-1.5,-2.7],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
 tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
 const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
@@ -956,7 +958,8 @@ const $ = id=>document.getElementById(id);
 function applyVis(){
   const up=$('tUpper').checked;
   G.main.visible=up; G.roof.visible=up && $('tRoof').checked;
-  G.equip.visible=$('tEquip').checked; G.equip.children.forEach(sp=>{ sp.visible = (up || !sp.userData.up) && sp.userData.off!==true; });
+  const eA=$('tEquip').checked, eB=$('tEquipB').checked; G.equip.visible=eA||eB;
+  G.equip.children.forEach(sp=>{ sp.visible = (sp.userData.up ? up && eA : eB) && sp.userData.off!==true; });
   G.labels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
   G.openLabels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
 }
@@ -966,7 +969,7 @@ $('tExist').onchange = e=>G.exist.visible=e.target.checked;
 $('tTerrain').onchange = e=>G.terrain.visible=e.target.checked;
 $('tLabels').onchange = e=>G.labels.visible=e.target.checked;
 $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
-$('tEquip').onchange = applyVis;
+$('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis;
 G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
 function setCochera(k){
   const o=k==='o', p=k==='p', s=k==='s';
