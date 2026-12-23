@@ -186,7 +186,7 @@ h1{font-size:1.1rem}
   <div id="joy"><i></i></div>
   <div id="legend">
     <span>Piso planta alta</span><b>±0.00 m</b>
-    <span>Cochera</span><b id="lvlCoch">−0.25 a +0.06 m</b>
+    <span>Cochera</span><b id="lvlCoch">−0.20 a −0.25 · franja +0.06 m</b>
     <span>Umbral de cochera</span><b>−0.385 m</b>
     <span>Calle (NPT)</span><b>−1.50 m</b>
     <span>Recámara 04</span><b>−2.97 m</b>
@@ -224,7 +224,8 @@ h1{font-size:1.1rem}
     <div class="sub">Piso de cochera</div>
     <div class="grid">
       <button id="bCochO" aria-pressed="false" title="Piso plano en −0.25">Original</button>
-      <button id="bCochP" aria-pressed="true" title="Franja a +0.06 frente a P2 y pendiente hacia la entrada">Propuesta</button>
+      <button id="bCochP" aria-pressed="false" title="Franja a +0.06 frente a P2 y pendiente hacia la entrada">Propuesta</button>
+      <button id="bCochS" aria-pressed="true" title="Piso casi a nivel (1 % hacia la casa), escalón, rejilla y topes de llanta">Segura</button>
     </div>
     <div class="slider"><label for="sTerrain">Opacidad terreno</label><input type="range" id="sTerrain" min="0" max="100" value="78"><output id="oTerrain">78%</output></div>
   </section>
@@ -465,6 +466,16 @@ slab(cochO,[10.02,17.21,1.5,8.27],-0.25,0.3,M.garage);
 { const sh=new THREE.Shape([[1.5,PCOCH.z0],[PCOCH.y1,PCOCH.z1],[8.27,PCOCH.z1],[8.27,-0.55],[1.5,-0.55]].map(p=>new THREE.Vector2(p[0],p[1])));
   const geo=new THREE.ExtrudeGeometry(sh,{depth:17.21-10.02,bevelEnabled:false}); geo.rotateY(Math.PI/2); geo.translate(10.02,0,0);
   walkables.push(addMesh(cochP,geo,M.garage)); }
+// cochS = opción segura: cresta suave en y=2, ~1 % hacia adentro, rejilla, dos peraltes de 15 cm y topes de llanta
+const cochS=new THREE.Group(); gm.add(cochS);
+const PSEG={ramp:[[1.0,-0.27],[2.0,-0.20]],yr:6.23,zb:-0.245};
+const pendS=(PSEG.zb-(-0.20))/(PSEG.yr-2.0), pisoS=y=>y<PSEG.yr ? -0.20+pendS*(y-2.0) : PSEG.zb;
+{ const sh=new THREE.Shape([[2.0,-0.20],[PSEG.yr,PSEG.zb],[6.62,PSEG.zb],[6.62,0.06],[8.27,0.06],[8.27,-0.55],[2.0,-0.55]].map(p=>new THREE.Vector2(p[0],p[1])));
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:17.21-10.02,bevelEnabled:false}); geo.rotateY(Math.PI/2); geo.translate(10.02,0,0);
+  walkables.push(addMesh(cochS,geo,M.garage)); }
+walkables.push(box(cochS,10.09,11.40,6.32,6.62,PSEG.zb,(PSEG.zb+0.06)/2,M.garage));   // escalón intermedio frente a P2
+box(cochS,10.09,17.14,6.16,6.30,PSEG.zb-0.004,PSEG.zb+0.008,M.mull);                   // rejilla de drenaje
+[12.5,15.4].forEach(x=>box(cochS,x-0.8,x+0.8,5.52,5.67,pisoS(5.6),pisoS(5.6)+0.10,M.wood));   // topes de llanta
 box(gm,10.02,17.21,-0.07,0.07,-0.62,-0.25,M.garage,false);   // dala bajo el muro del eje 1 (el umbral baja a −0.385)
 
 // Perímetro oeste, sur y norte
@@ -860,8 +871,8 @@ function terrainZ0(x,y){
 })();
 
 // Rampa de acceso (opción 3): losa de 0.30 m con perfil quebrado, de la calle (y=−6.95) a 1.5 m dentro de la cochera
-const rampO=new THREE.Group(), rampP=new THREE.Group(); G.terrain.add(rampO); G.terrain.add(rampP);
-[[rampO,RAMP.pts],[rampP,[...RAMP.pts.slice(0,3),[1.5,PCOCH.z0]]]].forEach(([grp,P])=>{
+const rampO=new THREE.Group(), rampP=new THREE.Group(), rampS=new THREE.Group(); G.terrain.add(rampO); G.terrain.add(rampP); G.terrain.add(rampS);
+[[rampO,RAMP.pts],[rampP,[...RAMP.pts.slice(0,3),[1.5,PCOCH.z0]]],[rampS,[...RAMP.pts.slice(0,3),...PSEG.ramp]]].forEach(([grp,P])=>{
   const th=0.30, sh=new THREE.Shape();
   sh.moveTo(P[0][0],P[0][1]); for(let i=1;i<P.length;i++) sh.lineTo(P[i][0],P[i][1]);
   for(let i=P.length-1;i>=0;i--) sh.lineTo(P[i][0],P[i][1]-th);
@@ -929,6 +940,8 @@ function tagSprite(text,x,y,z,dark,grp){
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
  ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje',10.20,12.90,-2.3],['Cisternas 2×5,000 L',9.9,9.69,0.0]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
+const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
 
 // ===== UI =====
@@ -936,7 +949,7 @@ const $ = id=>document.getElementById(id);
 function applyVis(){
   const up=$('tUpper').checked;
   G.main.visible=up; G.roof.visible=up && $('tRoof').checked;
-  G.equip.visible=$('tEquip').checked; G.equip.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
+  G.equip.visible=$('tEquip').checked; G.equip.children.forEach(sp=>{ sp.visible = (up || !sp.userData.up) && sp.userData.off!==true; });
   G.labels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
   G.openLabels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
 }
@@ -948,16 +961,21 @@ $('tLabels').onchange = e=>G.labels.visible=e.target.checked;
 $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
 $('tEquip').onchange = applyVis;
 G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
-function setCochera(p){
-  cochO.visible=rampO.visible=!p; cochP.visible=rampP.visible=p;
-  const dz=p ? PCOCH.z1+0.25 : 0, m=(PCOCH.z1-PCOCH.z0)/(PCOCH.y1-PCOCH.y0);
+function setCochera(k){
+  const o=k==='o', p=k==='p', s=k==='s';
+  cochO.visible=rampO.visible=o; cochP.visible=rampP.visible=p; cochS.visible=rampS.visible=s;
+  const dz=o ? 0 : PCOCH.z1+0.25, m=(PCOCH.z1-PCOCH.z0)/(PCOCH.y1-PCOCH.y0);
   cochM.position.y=dz;
-  autos.forEach(([a,y])=>{ a.position.y = p ? PCOCH.z0+m*(y-PCOCH.y0) : -0.25; a.rotation.x = p ? Math.atan(m) : 0; });
-  G.equip.children.forEach(s=>{ if(s.userData.cochY!==undefined) s.position.y=s.userData.cochY+dz; });
-  $('bCochO').setAttribute('aria-pressed',String(!p)); $('bCochP').setAttribute('aria-pressed',String(p));
-  $('lvlCoch').textContent = p ? '−0.25 a +0.06 m' : '−0.25 m';
+  const ya=s ? 4.05 : 3.7;   // en la opción segura el auto avanza hasta el tope
+  const za=o ? -0.25 : (p ? PCOCH.z0+m*(ya-PCOCH.y0) : pisoS(ya)), ra=o ? 0 : Math.atan(p ? m : pendS);
+  autos.forEach(([a])=>{ a.position.y=za; a.position.z=-ya; a.rotation.x=ra; });
+  G.equip.children.forEach(sp=>{ if(sp.userData.cochY!==undefined) sp.position.y=sp.userData.cochY+dz; });
+  tagRejilla.userData.off=!s; applyVis();
+  [['bCochO',o],['bCochP',p],['bCochS',s]].forEach(([id,on])=>$(id).setAttribute('aria-pressed',String(on)));
+  $('lvlCoch').textContent = o ? '−0.25 m' : (p ? '−0.25 a +0.06 m' : '−0.20 a −0.25 · franja +0.06 m');
 }
-$('bCochO').onclick=()=>setCochera(false); $('bCochP').onclick=()=>setCochera(true);
+$('bCochO').onclick=()=>setCochera('o'); $('bCochP').onclick=()=>setCochera('p'); $('bCochS').onclick=()=>setCochera('s');
+setCochera('s');
 setCochera(true);
 $('tAxes').onchange = e=>G.axes.visible=e.target.checked;
 $('sTerrain').oninput = e=>{ const v=+e.target.value; M.terrain.opacity=v/100; M.terrain.transparent=v<100; $('oTerrain').textContent=v+'%'; };
