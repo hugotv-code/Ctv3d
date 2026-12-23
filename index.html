@@ -462,13 +462,13 @@ W(gm,[0,24.63],[9.29,24.63],T,0,ceilAt,{ext:true,wins:[[6.05,7.05,1.0,2.0]]});
 W(gm,[9.29,17.14],[9.29,24.63],T,0,ceilAt,{ext:true,wins:[[18.74,19.34,.50,2.00],[19.4,20.3,.50,2.00],[22.04,23.87,.80,2.00]]});
 // Oficina / blancos
 W(gm,[7.21,17.14],[9.29,17.14],Ti,0,ceilAt,{ext:true});
-W(gm,[7.21,17.14],[7.21,21.23],TH,0,ceilAt,{mat:M.wallIn,doors:[[17.50,18.30,2.4,'P6 · 0.80×2.40 · oficina'],[19.40,20.30,2.4]]});
+W(gm,[7.21,17.14],[7.21,21.23],TH,0,ceilAt,{mat:M.wallIn,doors:[[17.50,18.30,2.4,'P6 · 0.80×2.40 · oficina'],[19.40,20.30,2.4,'-']]});
 W(gm,[7.21,21.23],[9.29,21.23],TH,0,ceilAt,{mat:M.wallIn});
 // Recámara 01 y baño
 W(gm,[0,21.23],[3.35,21.23],TT,0,ceilAt,{mat:M.wallIn,doors:[[2.53,3.35,2.4]]});            // muro húmedo; P9 0.82 de R1 al baño
 W(gm,[3.35,21.23],[5.99,21.23],0.05,0,ceilAt,{mat:M.wallIn,doors:[[4.82,5.97,2.4]]});        // frente del clóset; P8 1.15
 W(gm,[3.41,18.35],[3.41,21.23],Ti,0,ceilAt,{mat:M.wallIn,doors:[[19.4,20.3,2.4]]});          // baño / clóset; P7 0.90
-W(gm,[5.99,18.35],[5.99,21.23],0.05,0,ceilAt,{mat:M.wallIn,doors:[[19.4,20.3,2.4]]});        // clóset al pasillo, abertura 0.90
+W(gm,[5.99,18.35],[5.99,21.23],0.05,0,ceilAt,{mat:M.wallIn,doors:[[19.4,20.3,2.4,'-']]});        // clóset al pasillo, abertura 0.90
 W(gm,[0,18.35],[5.99,18.35],0.23,0,ceilAt,{mat:M.wallIn});
 W(gm,[5.99,18.35],[7.21,18.35],0.12,0,ceilAt,{mat:M.wallIn,doors:[[6.10,7.10,2.4,'P5 · 1.00×2.40 · entrada a R1']]});                                   // muro doble con baño de R02
 // Zona de regadera (eje A a eje B, y 20.01–21.11): regadera al oeste, espacio para cambiarse al este.
@@ -534,7 +534,8 @@ box(gm,8.64,8.68,12.96,13.16,0,2.38,M.leaf);      // P4 lavado
 function cyl(x,y,z0,z1,r,mat){ const m=addMesh(gm,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; }
 // baño de visitas: S, M, L
 box(gm,9.10,9.56,10.66,10.86,0,0.80,M.china); cyl(9.33,11.08,0,0.42,0.21,M.china);
-cyl(8.88,11.88,0.55,1.05,0.14,M.china);
+{ const m=addMesh(gm,new THREE.CylinderGeometry(0.34,0.34,0.12,24,1,false,0,Math.PI/2),M.china); m.position.copy(V(8.76,12.02,0.84)); }   // lavabo de esquina
+box(gm,9.95,10.28,10.64,10.92,0.45,1.15,M.china);   // mingitorio
 box(gm,12.02,12.55,10.72,12.02,0.78,0.86,M.conc); cyl(12.28,11.29,0.86,0.93,0.19,M.china);
 // cuarto de lavar: lavadero, lavadora/secadora, B
 box(gm,9.87,10.44,14.42,15.01,0,0.88,M.conc);
@@ -557,7 +558,10 @@ mb(2.15,3.60,1.69,2.31,0,0.40); mb(4.91,5.37,1.07,2.99,0,0.70); mb(4.14,4.60,3.0
 mb(0.07,0.53,1.09,2.58,0,0.70);
 // acceso y cochera: barra usos múltiples y mud
 mb(7.28,9.93,5.03,5.50,0,0.90);
-box(gm,10.09,11.15,7.61,8.19,-0.25,0.65,M.wood); box(gm,11.19,13.05,7.61,8.19,-0.25,0.65,M.wood); box(gm,13.09,17.10,7.61,8.19,-0.25,0.65,M.wood);
+box(gm,10.12,11.12,7.65,8.19,-0.25,-0.23,M.mull);
+[[10.12,11.12,7.65,7.69],[10.12,11.12,8.15,8.19],[10.12,10.16,7.69,8.15],[11.08,11.12,7.69,8.15]].forEach(([a,b,c,d])=>box(gm,a,b,c,d,-0.23,-0.17,M.appl));
+cyl(10.62,7.90,-0.23,-0.22,0.06,M.appl); box(gm,10.59,10.65,8.16,8.20,-0.17,0.55,M.appl); box(gm,10.59,10.65,7.98,8.16,0.51,0.55,M.appl);
+box(gm,11.19,13.05,7.61,8.19,-0.25,0.65,M.wood); box(gm,13.09,17.10,7.61,8.19,-0.25,0.65,M.wood);
 // recámara 01: sillones, cómoda, asiento; clósets; lavabo
 mb(0.40,1.11,23.59,24.29,0,0.45,M.sofa); mb(1.60,2.30,23.55,24.26,0,0.45,M.sofa);
 mb(7.64,9.05,24.01,24.54,0,0.80); mb(7.81,8.42,21.40,21.99,0,0.45,M.sofa);
@@ -665,7 +669,7 @@ const ge = G.exist;
 const TE=0.21;
 slab(ge,[0,7.21,2.55,18.30],-3.78,0.2,M.conc);
 W(ge,[0,2.55],[7.21,2.55],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[0.31,5.73,3.0,'Portón P0-G · 5.42×3.00 · 2 hojas plegadizas, abre hacia afuera'],[6.10,7.05,2.1,'P0 · 0.95×2.10 · existente']]});
-W(ge,[0,18.30],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.51,2.1]]});
+W(ge,[0,18.30],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.51,2.1,'-']]});
 W(ge,[0,2.55],[0,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist});
 W(ge,[7.21,0.20],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist});          // el muro este llega hasta el nicho del gas
 // Nicho del tanque de gas LP (480 L) bajo la escalera de entrada, puerta al oeste
@@ -864,11 +868,11 @@ function label(text,x,y,z){
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
   sp.scale.set(2.8,0.7,1); sp.position.copy(V(x,y,z)); sp.userData.up = z>=0; sp.renderOrder=10; G.labels.add(sp);
 }
-[['Sala',3.0,2.1,1.5],['Cocina',2.6,8.4,1.5],['Comedor',2.94,5.43,1.3],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco Recámara 02',4.4,17.1,3.9],['Tapanco Recámara 03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
- ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['P15 · 2.70×2.10',10.25,15.22,-1.0],['Tanque de gas LP 480 L',7.76,-1.5,-2.8],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
+[['Sala',3.0,2.1,1.5],['Closet',4.7,19.85,1.9],['Closet',4.45,17.9,1.5],['Closet',4.45,10.9,1.5],['Closet',4.7,18.7,-1.6],['Cocina',2.6,8.4,1.5],['Comedor',2.94,5.43,1.3],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco Recámara 02',4.4,17.1,3.9],['Tapanco Recámara 03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
+ ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.8],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
-const TAGS=[["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,19.55],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.15,12.37],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
+const TAGS=[["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,19.55],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
 function tagSprite(text,x,y,z,dark,grp){
   const m=document.createElement('canvas').getContext('2d'); m.font='600 34px Inter, Arial, sans-serif';
   const w=Math.ceil(m.measureText(text).width)+30, c=document.createElement('canvas'); c.width=w; c.height=64;
@@ -888,7 +892,7 @@ function tagSprite(text,x,y,z,dark,grp){
   cand.forEach(([d,ti,oi])=>{ if(tagUsed.has(ti)||opTag[oi]!==undefined) return; tagUsed.add(ti); opTag[oi]=ti; });
   openings.forEach((op,oi)=>{
     let text=null;
-    if(op.tag) text=op.tag;
+    if(op.tag) text=op.tag==='-' ? null : op.tag;
     else if(opTag[oi]!==undefined){ const t=TAGS[opTag[oi]]; text=t[0]+' · '+t[1]; }
     if(text) tagSprite(text,op.p[0],op.p[1],op.z,op.k==='w');
   });
@@ -900,19 +904,18 @@ function tagSprite(text,x,y,z,dark,grp){
   G.openLabels.visible=false;
 })();
 
-// Muebles que requieren servicios (y dudas por confirmar, con ¿n?)
+// Muebles que requieren servicios 
 [['Estufa',1.96,9.98,1.35],['Refrigerador',3.63,9.95,2.1],['Fregadero doble',2.43,6.62,1.3],['Fregadero',0.55,7.29,1.3],['Fregadero',0.55,8.19,1.65],
  ['Café · agua para beber',0.42,5.14,1.25],
- ['Sanitario',9.33,11.08,1.0],['Mingitorio',8.88,11.88,1.35],['Lavabo',12.28,11.29,1.2],
- ['Tallador con pileta',10.15,14.72,1.2],['Lavadora / secadora',10.98,14.72,1.55],['Secadora',11.97,14.72,1.2],['Boiler 2',12.23,12.42,1.65],
+ ['Sanitario',9.33,11.08,1.0],['Mingitorio',10.11,10.80,1.45],['Lavabo de esquina',8.88,11.88,1.2],['Lavabo',12.28,11.29,1.2],
+ ['Tallador con pileta',10.15,14.72,1.2],['Lavadora',10.98,14.72,1.55],['Secadora',11.97,14.72,1.2],['Boiler 2',12.23,12.42,1.65],
  ['Regadera Recámara 01',0.69,20.55,1.2],['Sanitario Recámara 01',0.55,18.85,0.9],['Lavabo Recámara 01',2.82,18.72,1.25],
  ['Regadera Recámara 02',0.60,17.55,1.2],['Sanitario Recámara 02',1.51,17.80,0.9],['Lavabo Recámara 02',2.50,18.00,1.45],
  ['Regadera Recámara 03',0.50,11.40,1.2],['Sanitario Recámara 03',1.52,11.10,0.9],['Lavabo Recámara 03',2.50,10.92,1.45],
- ['Escritorio oficina',8.70,17.60,1.15],['Escritorio',8.60,5.26,1.2],['Escritorio',14.1,7.9,0.95],
+ ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples',14.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
  ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje',10.20,12.90,-2.3],['Cisternas 2×5,000 L',9.9,9.69,0.0]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
-[['¿3?',7.29,18.47,1.3],['¿3?',7.29,21.19,1.3],['¿5?',10.11,10.80,0.9]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,false,G.equip));
 G.equip.visible=false;
 
 // ===== UI =====
