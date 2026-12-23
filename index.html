@@ -186,7 +186,7 @@ h1{font-size:1.1rem}
   <div id="joy"><i></i></div>
   <div id="legend">
     <span>Piso planta alta</span><b>±0.00 m</b>
-    <span>Cochera</span><b>−0.25 m</b>
+    <span>Cochera</span><b id="lvlCoch">−0.25 a +0.06 m</b>
     <span>Umbral de cochera</span><b>−0.385 m</b>
     <span>Calle (NPT)</span><b>−1.50 m</b>
     <span>Recámara 04</span><b>−2.97 m</b>
@@ -220,6 +220,11 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tTerrain" checked>Terreno</label>
       <label class="tog"><input type="checkbox" id="tExt" checked>Muros exteriores</label>
       <label class="tog"><input type="checkbox" id="tAxes">Ejes</label>
+    </div>
+    <div class="sub">Piso de cochera</div>
+    <div class="grid">
+      <button id="bCochO" aria-pressed="false" title="Piso plano en −0.25">Original</button>
+      <button id="bCochP" aria-pressed="true" title="Franja a +0.06 frente a P2 y pendiente hacia la entrada">Propuesta</button>
     </div>
     <div class="slider"><label for="sTerrain">Opacidad terreno</label><input type="range" id="sTerrain" min="0" max="100" value="78"><output id="oTerrain">78%</output></div>
   </section>
@@ -452,7 +457,14 @@ slabP(gm,[[0,0],[7.36,0],[7.36,1.24],[9.29,1.24],[9.29,24.63],[0,24.63]],0,0.22,
 slab(gm,[9.29,10.02,1.24,8.27],0,0.22,M.floor);
 slab(gm,[9.29,12.62,8.27,15.22],0,0.25,M.floor);
 slab(gm,[12.62,17.21,8.27,15.22],0,0.3,M.conc);
-slab(gm,[10.02,17.21,1.5,8.27],-0.25,0.3,M.garage);
+// Cochera: dos configuraciones de piso. cochO = original (plano en −0.25); cochP = propuesta: 12 % hasta y=1.5,
+// ~5.2 % hasta la franja de P2 (y=6.62) y franja a +0.06 hasta el muro y=8.27. cochM = muebles y charola.
+const cochO=new THREE.Group(), cochP=new THREE.Group(), cochM=new THREE.Group(); gm.add(cochO); gm.add(cochP); gm.add(cochM);
+const PCOCH={y0:1.5,y1:6.62,z0:-0.205,z1:0.06};
+slab(cochO,[10.02,17.21,1.5,8.27],-0.25,0.3,M.garage);
+{ const sh=new THREE.Shape([[1.5,PCOCH.z0],[PCOCH.y1,PCOCH.z1],[8.27,PCOCH.z1],[8.27,-0.55],[1.5,-0.55]].map(p=>new THREE.Vector2(p[0],p[1])));
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:17.21-10.02,bevelEnabled:false}); geo.rotateY(Math.PI/2); geo.translate(10.02,0,0);
+  walkables.push(addMesh(cochP,geo,M.garage)); }
 box(gm,10.02,17.21,-0.07,0.07,-0.62,-0.25,M.garage,false);   // dala bajo el muro del eje 1 (el umbral baja a −0.385)
 
 // Perímetro oeste, sur y norte
@@ -531,7 +543,7 @@ M.leaf=mk(0x9a7b58); M.china=mk(0xffffff,{roughness:.3}); M.appl=mk(0xd4d7da,{ro
 box(gm,5.99,6.34,10.55,10.59,0,2.38,M.leaf);      // P8
 box(gm,10.92,11.12,10.55,10.59,0,2.38,M.leaf);    // P4 baño de visitas
 box(gm,8.64,8.68,12.96,13.16,0,2.38,M.leaf);      // P4 lavado
-function cyl(x,y,z0,z1,r,mat){ const m=addMesh(gm,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; }
+function cyl(x,y,z0,z1,r,mat,g=gm){ const m=addMesh(g,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; }
 // baño de visitas: S, M, L
 box(gm,9.10,9.56,10.66,10.86,0,0.80,M.china); cyl(9.33,11.08,0,0.42,0.21,M.china);
 { const m=addMesh(gm,new THREE.CylinderGeometry(0.34,0.34,0.12,24,1,false,0,Math.PI/2),M.china); m.position.copy(V(8.76,12.02,0.84)); }   // lavabo de esquina
@@ -558,10 +570,10 @@ mb(2.15,3.60,1.69,2.31,0,0.40); mb(4.91,5.37,1.07,2.99,0,0.70); mb(4.14,4.60,3.0
 mb(0.07,0.53,1.09,2.58,0,0.70);
 // acceso y cochera: barra usos múltiples y mud
 mb(7.28,9.93,5.03,5.50,0,0.90);
-box(gm,10.12,11.12,7.65,8.19,-0.25,-0.23,M.mull);
-[[10.12,11.12,7.65,7.69],[10.12,11.12,8.15,8.19],[10.12,10.16,7.69,8.15],[11.08,11.12,7.69,8.15]].forEach(([a,b,c,d])=>box(gm,a,b,c,d,-0.23,-0.17,M.appl));
-cyl(10.62,7.90,-0.23,-0.22,0.06,M.appl); box(gm,10.59,10.65,8.16,8.20,-0.17,0.55,M.appl); box(gm,10.59,10.65,7.98,8.16,0.51,0.55,M.appl);
-box(gm,11.19,13.05,7.61,8.19,-0.25,0.65,M.wood); box(gm,13.09,17.10,7.61,8.19,-0.25,0.65,M.wood);
+box(cochM,10.12,11.12,7.65,8.19,-0.25,-0.23,M.mull);
+[[10.12,11.12,7.65,7.69],[10.12,11.12,8.15,8.19],[10.12,10.16,7.69,8.15],[11.08,11.12,7.69,8.15]].forEach(([a,b,c,d])=>box(cochM,a,b,c,d,-0.23,-0.17,M.appl));
+cyl(10.62,7.90,-0.23,-0.22,0.06,M.appl,cochM); box(cochM,10.59,10.65,8.16,8.20,-0.17,0.55,M.appl); box(cochM,10.59,10.65,7.98,8.16,0.51,0.55,M.appl);
+box(cochM,11.19,13.05,7.61,8.19,-0.25,0.65,M.wood); box(cochM,13.09,17.10,7.61,8.19,-0.25,0.65,M.wood);
 // recámara 01: sillones, cómoda, asiento; clósets; lavabo
 mb(0.40,1.11,23.59,24.29,0,0.45,M.sofa); mb(1.60,2.30,23.55,24.26,0,0.45,M.sofa);
 mb(7.64,9.05,24.01,24.54,0,0.80); mb(7.81,8.42,21.40,21.99,0,0.45,M.sofa);
@@ -788,8 +800,8 @@ roofPoly([[7.21,ys(7.21)],[17.84,ys(17.84)],[17.84,15.33],[9.66,15.33],[9.66,24.
 [15.23,12.06].forEach(y=>box(gm,17.13,17.28,y-0.075,y+0.075,0,roof2(17.2)-0.14,M.conc));
 
 // ===== Autos de referencia =====
-function car(x,y,z){ const g=new THREE.Group(); box(g,-0.9,0.9,-2.25,2.25,0.25,0.85,M.car); box(g,-0.8,0.8,-1.0,1.0,0.85,1.4,M.car); g.position.copy(V(x,y,z)); gm.add(g); }
-car(12.5,3.7,-0.25); car(15.4,3.7,-0.25);
+function car(x,y,z){ const g=new THREE.Group(); box(g,-0.9,0.9,-2.25,2.25,0.25,0.85,M.car); box(g,-0.8,0.8,-1.0,1.0,0.85,1.4,M.car); g.position.copy(V(x,y,z)); gm.add(g); return g; }
+const autos=[[car(12.5,3.7,-0.25),3.7],[car(15.4,3.7,-0.25),3.7]];
 car(1.9,-3.7,-3.6); car(4.2,-3.7,-3.6);
 
 // ===== TERRENO =====
@@ -848,17 +860,18 @@ function terrainZ0(x,y){
 })();
 
 // Rampa de acceso (opción 3): losa de 0.30 m con perfil quebrado, de la calle (y=−6.95) a 1.5 m dentro de la cochera
-(function(){
-  const P=RAMP.pts, th=0.30, sh=new THREE.Shape();
+const rampO=new THREE.Group(), rampP=new THREE.Group(); G.terrain.add(rampO); G.terrain.add(rampP);
+[[rampO,RAMP.pts],[rampP,[...RAMP.pts.slice(0,3),[1.5,PCOCH.z0]]]].forEach(([grp,P])=>{
+  const th=0.30, sh=new THREE.Shape();
   sh.moveTo(P[0][0],P[0][1]); for(let i=1;i<P.length;i++) sh.lineTo(P[i][0],P[i][1]);
   for(let i=P.length-1;i>=0;i--) sh.lineTo(P[i][0],P[i][1]-th);
   sh.closePath();
   const geo=new THREE.ExtrudeGeometry(sh,{depth:RAMP.x1-RAMP.x0,bevelEnabled:false});
   geo.rotateY(Math.PI/2); geo.translate(RAMP.x0,0,0);
-  const m=addMesh(G.terrain,geo,M.garage,true); m.receiveShadow=true; walkables.push(m);
+  const m=addMesh(grp,geo,M.garage,true); m.receiveShadow=true; walkables.push(m);
   // marcas de las juntas de pendiente (y=−5.45 y y=0)
-  [-5.45,0].forEach(yy=>{ box(G.terrain,RAMP.x0,RAMP.x1,yy-0.02,yy+0.02,rampZ(yy)-0.01,rampZ(yy)+0.012,M.mull,false); });
-})();
+  [-5.45,0].forEach(yy=>{ box(grp,RAMP.x0,RAMP.x1,yy-0.02,yy+0.02,rampZ(yy)-0.01,rampZ(yy)+0.012,M.mull,false); });
+});
 
 // ===== ETIQUETAS =====
 function label(text,x,y,z){
@@ -934,6 +947,18 @@ $('tTerrain').onchange = e=>G.terrain.visible=e.target.checked;
 $('tLabels').onchange = e=>G.labels.visible=e.target.checked;
 $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
 $('tEquip').onchange = applyVis;
+G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
+function setCochera(p){
+  cochO.visible=rampO.visible=!p; cochP.visible=rampP.visible=p;
+  const dz=p ? PCOCH.z1+0.25 : 0, m=(PCOCH.z1-PCOCH.z0)/(PCOCH.y1-PCOCH.y0);
+  cochM.position.y=dz;
+  autos.forEach(([a,y])=>{ a.position.y = p ? PCOCH.z0+m*(y-PCOCH.y0) : -0.25; a.rotation.x = p ? Math.atan(m) : 0; });
+  G.equip.children.forEach(s=>{ if(s.userData.cochY!==undefined) s.position.y=s.userData.cochY+dz; });
+  $('bCochO').setAttribute('aria-pressed',String(!p)); $('bCochP').setAttribute('aria-pressed',String(p));
+  $('lvlCoch').textContent = p ? '−0.25 a +0.06 m' : '−0.25 m';
+}
+$('bCochO').onclick=()=>setCochera(false); $('bCochP').onclick=()=>setCochera(true);
+setCochera(true);
 $('tAxes').onchange = e=>G.axes.visible=e.target.checked;
 $('sTerrain').oninput = e=>{ const v=+e.target.value; M.terrain.opacity=v/100; M.terrain.transparent=v<100; $('oTerrain').textContent=v+'%'; };
 function cutUpdate(){ const on=$('tCut').checked, v=+$('sCut').value; clip.constant = on ? v : 60; $('oCut').textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' m'; }
