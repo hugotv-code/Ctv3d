@@ -180,6 +180,9 @@ h1{font-size:1.1rem}
   .sheet .slider{font-size:.77rem} .slider output{min-width:3.2em}
   #oCutX{min-width:5.6em !important}
   .note{font-size:.76rem}
+  #sh-info:not(.abierta) .note{display:none} #sh-info .shead{cursor:pointer} #sh-info .shead:hover h2{color:var(--accent)}
+  #sh-info .shead::after{content:''; width:7px; height:7px; margin-right:4px; border:solid var(--muted); border-width:0 1.6px 1.6px 0; transform:rotate(45deg)} #sh-info.abierta .shead::after{transform:rotate(-135deg)}
+  #sh-info .shead:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
 }
 @media (prefers-reduced-motion:reduce){ .sheet, #dock, #hint{transition:none} }
 </style>
@@ -210,7 +213,7 @@ h1{font-size:1.1rem}
     <span>Calle (NPT)</span><b>−1.50 m</b>
     <span>Recámara 04</span><b>−2.88 m</b>
     <span>Cisternas</span><b>−2.60 m</b>
-    <span>Taller (existente)</span><b>−3.78 m</b>
+    <span>Taller (existente)</span><b>−3.69 a −3.79 m</b>
     <span>Cumbrera</span><b>+5.71 m</b>
   </div>
 
@@ -781,11 +784,13 @@ box(gf,2.09,3.57,6.11,8.53,0.92,0.96,M.conc);
 // ===== PLANTA BAJA / EXISTENTE =====
 const ge = G.exist;
 const TE=0.21;
-slab(ge,[0,7.21,2.55,18.30],-3.78,0.2,M.conc);
-W(ge,[0,2.55],[7.21,2.55],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[0.31,5.73,3.0,'Portón P0-G · 5.42×3.00 · 2 hojas plegadizas, abre hacia afuera'],[6.10,7.05,2.1,'P0 · 0.95×2.10 · existente']]});
-W(ge,[0,18.30],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.51,2.1,'-']]});
-W(ge,[0,2.55],[0,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist,noTag:true,wins:[[4.36,5.95,1.07,2.33],[6.78,8.37,1.07,2.33],[14.96,15.91,2.44,3.00]]});   // ventanas existentes (fachada oeste)
-W(ge,[7.21,0.20],[7.21,18.30],TE,-3.78,-0.22,{ext:true,mat:M.exist});          // el muro este llega hasta el nicho del gas
+// Piso del taller con caída hacia el portón P0: marcas del plano N=−3.69 (y=17.5) y N=−3.79 (y=4.0)
+const zTal=y=>-3.79+0.10*(y-4.0)/13.5;
+losaY(ge,0,7.21,[[2.55,zTal(2.55)],[18.30,zTal(18.30)],[18.30,-4.0],[2.55,-4.0]],M.conc);
+W(ge,[0,2.55],[7.21,2.55],TE,-3.80,-0.22,{ext:true,mat:M.exist,doors:[[0.31,5.73,3.0,'Portón P0-G · 5.42×3.00 · 2 hojas plegadizas, abre hacia afuera'],[6.10,7.05,2.1,'P0 · 0.95×2.10 · existente']]});
+W(ge,[0,18.30],[7.21,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.51,2.22,'-']]});
+W(ge,[0,2.55],[0,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist,noTag:true,wins:[[4.36,5.95,1.09,2.35],[6.78,8.37,1.09,2.35],[14.96,15.91,2.46,3.02]]});   // ventanas existentes (fachada oeste)
+W(ge,[7.21,0.20],[7.21,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist});          // el muro este llega hasta el nicho del gas
 // Nicho del tanque de gas LP (480 L) bajo la escalera de entrada, puerta al oeste
 const ZN=-3.09, nTop=(x,y)=>escZ(y)-0.2, sTop=(x,y)=>escZ(y)-0.05;
 W(ge,[7.21,0.20],[7.21,-0.11],TE,-3.9,nTop,{mat:M.exist});
@@ -827,7 +832,7 @@ W(ge,[2.40,18.30],[7.21,18.30],0.16,ZB,-0.22,{mat:M.wall});
 // v16: cama, burós y clóset de R04; salida de W.C. existente en el taller
 box(ge,3.78,5.78,20.96,23.00,ZB,ZB+0.45,M.wallIn); box(ge,3.25,3.72,22.55,23.00,ZB,ZB+0.50,M.exist); box(ge,5.84,6.31,22.55,23.00,ZB,ZB+0.50,M.exist);
 box(ge,2.50,6.98,18.40,19.00,ZB,ZB+2.30,M.exist);
-box(ge,0.20,0.80,17.55,18.15,-3.78,-3.68,M.mull);
+box(ge,0.20,0.80,17.55,18.15,-3.70,-3.59,M.mull);
 // v17: Boiler 1 (arriba de la salida de W.C.), bomba, hidroneumático y drenaje
 (function(){
   const c=(x,y,z0,z1,r,mat)=>{ const m=addMesh(ge,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; };
@@ -980,12 +985,14 @@ function terrainZ0(x,y){
   return Math.min(z,-0.3);
 }
 (function(){
-  const x0=-8,x1=28,y0=-10,y1=36,nx=72,ny=92;
+  const x0=-8,x1=28,y0=-10,y1=36; let nx=72,ny=92;
   const pos=[],idx=[];
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-    const x=x0+(x1-x0)*i/nx, y=y0+(y1-y0)*j/ny; pos.push(x,terrainZ(x,y),-y);
-  }
+  const huecos=[[0,7.21,2.55,18.30],[0,2.40,18.30,21.18],[2.40,7.21,18.30,23.20],[7.21,8.68,15.22,21.18],[7.21,12.62,8.27,15.22]];   // interiores de la planta baja
+  const malla=(a,b,n,ex)=>[...new Set([...Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),...ex])].sort((p,q)=>p-q);
+  const xs=malla(x0,x1,nx,huecos.flatMap(r=>[r[0],r[1]])), ys=malla(y0,y1,ny,huecos.flatMap(r=>[r[2],r[3]])); nx=xs.length-1; ny=ys.length-1;
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++) pos.push(xs[i],terrainZ(xs[i],ys[j]),-ys[j]);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const cx=(xs[i]+xs[i+1])/2, cy=(ys[j]+ys[j+1])/2; if(huecos.some(r=>cx>r[0]&&cx<r[1]&&cy>r[2]&&cy<r[3])) continue;
     const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1; idx.push(a,c,b,b,c,d);
   }
   const geo=new THREE.BufferGeometry();
@@ -1037,7 +1044,7 @@ function pisoTxt(text,x,y,z,grp,w=1.2,m=0){
  ['NPT +0.06',10.5,13.6,1.4],['NPT +0.06',9.9,11.5,0.9],['NPT +0.06',11.45,11.3,0.8],['NPT +0.06',10.8,9.4,1.4],['NPT +0.06',8.4,6.7,1.4]].forEach(([t,x,y,w])=>pisoTxt(t,x,y,NPT,gm,w));
 pisoTxt('NPT 0.00',8.3,3.0,0,gm,1.2); pisoTxt('NPT +2.96',6.58,8.6,2.96,gm,1.0);
 pisoTxt('NPT +2.44',3.37,17.1,2.44,gm,0.66); pisoTxt('NPT +2.44',3.37,11.7,2.44,gm,0.66);
-pisoTxt('NPT −3.78',3.6,10,-3.78,ge,1.8); pisoTxt('NPT −2.88',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.88',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
+pisoTxt('NPT −3.69',3.6,17.3,zTal(17.3),ge,1.8,0.0074); pisoTxt('0.7 % ↓',3.6,10.5,zTal(10.5),ge,1.6,0.0074); pisoTxt('NPT −3.79',3.6,4.0,zTal(4.0),ge,1.8,0.0074); pisoTxt('NPT −2.88',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.88',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
 pisoTxt('NPT −3.09',7.80,-2.52,ZN,ge,0.6); pisoTxt('NPT −3.80',3.2,1.2,-3.80,G.terrain,1.8);
 // cochera, terraza y rampas: cambian con la opción de piso
 const XT=13.43, enP=[cochP,rampP], g18=0.98/5.45;
@@ -1399,7 +1406,13 @@ const ancha=matchMedia('(min-width:760px) and (min-height:420px)');
 openers.forEach(b=>{ const sh=$(b.dataset.sheet), ic=b.querySelector('svg'); if(sh&&ic){ const c=ic.cloneNode(true); c.classList.add('gi'); sh.querySelector('h2').prepend(c); } });
 const plegar=v=>{ main.classList.toggle('pcollapsed',v); $('bPanel').setAttribute('aria-expanded',String(!v)); };
 $('bPanel').addEventListener('click',()=>plegar(!main.classList.contains('pcollapsed')));
-function irA(id){   // abre el panel si estaba plegado, lleva al grupo y lo resalta un momento
+const info=$('sh-info'), infoT=info.querySelector('.shead');
+function verInfo(v){ info.classList.toggle('abierta',v); if(ancha.matches) infoT.setAttribute('aria-expanded',String(v)); if(v&&ancha.matches) info.scrollIntoView({block:'nearest'}); }
+function rolInfo(){ if(ancha.matches){ infoT.tabIndex=0; infoT.setAttribute('role','button'); infoT.setAttribute('aria-expanded',String(info.classList.contains('abierta'))); } else ['tabindex','role','aria-expanded'].forEach(a=>infoT.removeAttribute(a)); }
+rolInfo(); ancha.addEventListener('change',rolInfo);
+infoT.addEventListener('click',()=>{ if(ancha.matches) verInfo(!info.classList.contains('abierta')); });
+infoT.addEventListener('keydown',e=>{ if(ancha.matches&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); verInfo(!info.classList.contains('abierta')); } });
+function irA(id){ if(id==='sh-info') verInfo(true);   // abre el panel si estaba plegado, lleva al grupo y lo resalta un momento
   plegar(false); const sh=$(id); sh.scrollIntoView({block:'nearest'});
   sheets.forEach(x=>x.classList.remove('foco')); void sh.offsetWidth; sh.classList.add('foco'); setTimeout(()=>sh.classList.remove('foco'),1400);
 }
