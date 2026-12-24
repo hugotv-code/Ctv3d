@@ -788,7 +788,7 @@ const TE=0.21;
 const zTal=y=>-3.79+0.10*(y-4.0)/13.5;
 losaY(ge,0,7.21,[[2.55,zTal(2.55)],[18.30,zTal(18.30)],[18.30,-4.0],[2.55,-4.0]],M.conc);
 W(ge,[0,2.55],[7.21,2.55],TE,-3.80,-0.22,{ext:true,mat:M.exist,doors:[[0.31,5.73,3.0,'Portón P0-G · 5.42×3.00 · 2 hojas plegadizas, abre hacia afuera'],[6.10,7.05,2.1,'P0 · 0.95×2.10 · existente']]});
-W(ge,[0,18.30],[7.21,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist,doors:[[2.52,3.51,2.22,'-']]});
+W(ge,[0,18.30],[7.21,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist});   // el vano existente (x 2.52–3.51) y sus 4 escalones hacia R04 se tapan (rojo en el plano 02)
 W(ge,[0,2.55],[0,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist,noTag:true,wins:[[4.36,5.95,1.09,2.35],[6.78,8.37,1.09,2.35],[14.96,15.91,2.46,3.02]]});   // ventanas existentes (fachada oeste)
 W(ge,[7.21,0.20],[7.21,18.30],TE,-3.80,-0.22,{ext:true,mat:M.exist});          // el muro este llega hasta el nicho del gas
 // Nicho del tanque de gas LP (480 L) bajo la escalera de entrada, puerta al oeste
