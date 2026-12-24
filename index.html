@@ -213,7 +213,7 @@ h1{font-size:1.1rem}
     <span>Calle (NPT)</span><b>−1.50 m</b>
     <span>Recámara 04</span><b>−2.88 m</b>
     <span>Cisternas</span><b>−2.60 m</b>
-    <span>Taller (existente)</span><b>−3.48 a −3.58 m</b>
+    <span>Taller (existente)</span><b>−3.44 a −3.59 m</b>
     <span>Cumbrera</span><b>+5.71 m</b>
   </div>
 
@@ -784,9 +784,9 @@ box(gf,2.09,3.57,6.11,8.53,0.92,0.96,M.conc);
 // ===== PLANTA BAJA / EXISTENTE =====
 const ge = G.exist;
 const TE=0.21;
-// Piso del taller con caída hacia el portón P0. Sur: −3.58, confirmado en obra (3.37 m del piso a la losa); la planta dice −3.79 y está mal.
-// Norte: −3.48, provisional (conserva los 10 cm de caída del plano), falta medirlo.
-const zTal=y=>-3.58+0.10*(y-4.0)/13.5;
+// Piso del taller con caída hacia el portón P0, medido en obra del piso a la losa (losa de 0.22): sur 3.37 m → −3.59; norte 3.22 m → −3.44.
+// La planta dice −3.79 y −3.69 y está mal. Patio de tierra a −3.80 (a ras de la zapata), también medido.
+const PTAL=0.15/(18.20-2.66), zTal=y=>-3.59+PTAL*(y-2.66);
 losaY(ge,0,7.21,[[2.55,zTal(2.55)],[18.30,zTal(18.30)],[18.30,-4.0],[2.55,-4.0]],M.conc);
 walkables.push(box(ge,-0.105,7.21,2.445,2.55,-4.0,zTal(2.55),M.conc));   // canto del firme bajo el portón
 W(ge,[0,2.55],[7.21,2.55],TE,zTal(2.55),-0.22,{ext:true,mat:M.exist,doors:[[0.31,5.73,3.0,'Portón P0-G · 5.42×3.00 · 2 hojas plegadizas, abre hacia afuera'],[6.10,7.05,2.1,'P0 · 0.95×2.10 · existente']]});
@@ -834,7 +834,7 @@ W(ge,[2.40,18.30],[7.21,18.30],0.16,ZB,-0.22,{mat:M.wall});
 // v16: cama, burós y clóset de R04; salida de W.C. existente en el taller
 box(ge,3.78,5.78,20.96,23.00,ZB,ZB+0.45,M.wallIn); box(ge,3.25,3.72,22.55,23.00,ZB,ZB+0.50,M.exist); box(ge,5.84,6.31,22.55,23.00,ZB,ZB+0.50,M.exist);
 box(ge,2.50,6.98,18.40,19.00,ZB,ZB+2.30,M.exist);
-box(ge,0.20,0.80,17.55,18.15,-3.50,-3.38,M.mull);
+box(ge,0.20,0.80,17.55,18.15,-3.47,-3.35,M.mull);
 // v17: Boiler 1 (arriba de la salida de W.C.), bomba, hidroneumático y drenaje
 (function(){
   const c=(x,y,z0,z1,r,mat)=>{ const m=addMesh(ge,new THREE.CylinderGeometry(r,r,z1-z0,24),mat); m.position.copy(V(x,y,(z0+z1)/2)); return m; };
@@ -969,10 +969,10 @@ function terrainZ(x,y){
 }
 function terrainZ1(x,y){
   let z0=terrainZ0(x,y);
-  // patio y fosa de la escalera frente al taller (NPT −3.79 / −4.00 en el plano)
+  // patio y fosa de la escalera frente al taller (−3.80 medido en obra; la planta dice −4.00)
   { const px = x<-0.1 ? -0.1-x : (x>9.4 ? x-9.4 : 0), py = y>2.4 ? y-2.4 : 0;
     const wp=(1-sstep(0,2.0,px))*(y<-6.9 ? 1-sstep(0,3.0,-6.9-y) : 1)*(1-sstep(0,0.8,py));
-    z0=z0*(1-wp)+Math.min(z0,-3.84)*wp; }
+    z0=z0*(1-wp)+Math.min(z0,-3.80)*wp; }
   // la calle y la rampa empalman con el terreno: peso 1 sobre el ancho de la cochera, se desvanece 2 m a los lados y 3 m hacia la calle
   const wx = 1 - sstep(0,2.0, x<RAMP.x0 ? RAMP.x0-x : (x>RAMP.x1 ? x-RAMP.x1 : 0));
   const wy = y>RAMP.y1 ? 1-sstep(RAMP.y1,RAMP.y1+1.5,y) : (y<RAMP.y0 ? 1-sstep(0,3.0,RAMP.y0-y) : 1);
@@ -1046,7 +1046,7 @@ function pisoTxt(text,x,y,z,grp,w=1.2,m=0){
  ['NPT +0.06',10.5,13.6,1.4],['NPT +0.06',9.9,11.5,0.9],['NPT +0.06',11.45,11.3,0.8],['NPT +0.06',10.8,9.4,1.4],['NPT +0.06',8.4,6.7,1.4]].forEach(([t,x,y,w])=>pisoTxt(t,x,y,NPT,gm,w));
 pisoTxt('NPT 0.00',8.3,3.0,0,gm,1.2); pisoTxt('NPT +2.96',6.58,8.6,2.96,gm,1.0);
 pisoTxt('NPT +2.44',3.37,17.1,2.44,gm,0.66); pisoTxt('NPT +2.44',3.37,11.7,2.44,gm,0.66);
-pisoTxt('NPT −3.48',3.6,17.3,zTal(17.3),ge,1.8,0.0074); pisoTxt('0.7 % ↓',3.6,10.5,zTal(10.5),ge,1.6,0.0074); pisoTxt('NPT −3.58',3.6,4.0,zTal(4.0),ge,1.8,0.0074); pisoTxt('NPT −2.88',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.88',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
+pisoTxt('NPT −3.44',3.6,17.3,zTal(17.3),ge,1.8,PTAL); pisoTxt('1 % ↓',3.6,10.5,zTal(10.5),ge,1.6,PTAL); pisoTxt('NPT −3.59',3.6,4.0,zTal(4.0),ge,1.8,PTAL); pisoTxt('NPT −2.88',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.88',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
 pisoTxt('NPT −3.09',7.80,-2.52,ZN,ge,0.6); pisoTxt('NPT −3.80',3.2,1.2,-3.80,G.terrain,1.8);
 // cochera, terraza y rampas: cambian con la opción de piso
 const XT=13.43, enP=[cochP,rampP], g18=0.98/5.45;
