@@ -248,8 +248,8 @@ h1{font-size:1.1rem}
     <div class="shead"><i class="grab"></i><h2>Cochera</h2><button class="sx" aria-label="Cerrar">✕</button></div>
     <div class="sub">Muro oeste</div>
     <div class="grid seg">
-      <button id="bMurA" aria-pressed="false" title="Como en el plano: 7.06 m interiores">Actual</button>
-      <button id="bMurB" aria-pressed="true" title="Recorrido 60 cm, recto hasta el muro norte: 7.66 m interiores">60 cm al oeste</button>
+      <button id="bMurA" aria-pressed="false" title="Como en el plano: 7.06 m interiores">Original</button>
+      <button id="bMurB" aria-pressed="true" title="Modificación confirmada: recorrido 60 cm, recto hasta el muro norte, 7.66 m interiores">60 cm al oeste</button>
     </div>
     <div class="sub">Piso</div>
     <div class="grid seg">
@@ -281,6 +281,7 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tTabla" checked>Tabla de niveles</label>
       <label class="tog"><input type="checkbox" id="tEquip"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#1f7a55"></i>Servicios, planta alta</label>
       <label class="tog"><input type="checkbox" id="tEquipB"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#7a4aa8"></i>Servicios, planta baja</label>
+      <label class="tog"><input type="checkbox" id="tMod"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#d0186b"></i>Modificaciones</label>
     </div>
   </section>
 
@@ -364,7 +365,7 @@ const extWalls=[];
 const walkables=[];   // pisos, losas, escalones y rampa sobre los que se camina
 const colliders=[];
 const openings=[];    // puertas y ventanas (para sus etiquetas)   // muros (rectángulos en planta con rango de altura)
-const G = {terrain:new THREE.Group(), roof:new THREE.Group(), exist:new THREE.Group(), main:new THREE.Group(), labels:new THREE.Group(), openLabels:new THREE.Group(), equip:new THREE.Group(), axes:new THREE.Group()};
+const G = {terrain:new THREE.Group(), roof:new THREE.Group(), exist:new THREE.Group(), main:new THREE.Group(), labels:new THREE.Group(), openLabels:new THREE.Group(), equip:new THREE.Group(), axes:new THREE.Group(), mods:new THREE.Group()};
 Object.values(G).forEach(g=>scene.add(g));
 
 // Funciones de cubierta (altura de la cara superior)
@@ -619,7 +620,8 @@ W(gm,[8.59,10.57],[12.62,10.57],T,0,ceilAt,{ext:true,doors:[[10.91,11.91,2.4]]})
 W(gm,[8.66,12.08],[12.62,12.08],Ti,0,ceilAt,{mat:M.wallIn,wins:[[9.46,10.63,2.44,3.04],[11.08,12.25,2.44,3.04]]});
 W(gm,[10.87,10.57],[10.87,12.08],Ti,0,ceilAt,{mat:M.wallIn,doors:[[10.97,11.90,2.4]],wins:[[10.66,11.88,2.44,3.04]]});   // P2 0.95×2.40 y arriba una V6 (no está en el plano), alineada con la V6 exterior del lavabo
 // Un solo marco para P2 y V6: poste norte corrido, travesaño de 4 cm entre puerta y ventana (sin dintel de muro), cabezal y postes sur
-[[11.87,11.91,NPT,3.08],[10.64,11.91,2.40,2.44],[10.64,11.91,3.04,3.08],[10.64,10.68,2.40,3.08],[10.95,10.99,NPT,2.44]].forEach(([p,q,z0,z1])=>box(gm,10.805,10.935,p,q,z0,z1,M.mull,false));
+[[11.87,11.91,NPT,3.08],[10.64,11.91,2.40,2.44],[10.64,11.91,3.04,3.08],[10.64,10.68,2.40,3.08],[10.95,10.99,NPT,2.44]].forEach(([p,q,z0,z1])=>box(gm,10.805,10.935,p,q,z0,z1,M.mod=M.mod||mk(0xd0186b,{roughness:.5}),false));   // magenta = modificación al plano
+{ const v=box(gm,10.85,10.89,10.68,11.87,2.44,3.04,mk(0xe86aa3,{transparent:true,opacity:.45,roughness:.1,depthWrite:false}),false); v.castShadow=false; v.renderOrder=3; }
 W(gm,[8.66,10.57],[8.66,12.04],0.2,0,ceilAt,{mat:M.wallIn});
 W(gm,[8.66,13.16],[8.66,15.22],0.2,0,ceilAt,{mat:M.wallIn});
 
@@ -1064,12 +1066,12 @@ pisoTxt('7 % ↓',XT,1.5,-0.235,rampS,0.9,0.07); pisoTxt('11.5 % ↓',XT,0.5,-0.
 pisoTxt('NPT −0.385',XT,-0.35,-0.385-0.35*g18,G.terrain,1.4,g18); pisoTxt('18 % ↓',XT,-3.0,-0.385-3*g18,G.terrain,1.8,g18); pisoTxt('9 % ↓',XT,-6.2,-1.4325,G.terrain,1.6,0.09); pisoTxt('NPT −1.50',XT,-7.4,-1.49,G.terrain,1.8);
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
-const TAGS=[["V6","fijo 1.20×0.60 + vent. 0.60×0.60",10.87,11.27],["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40 · un solo marco con la V6",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
+const TAGS=[["V6 MOD","fijo 1.20×0.60 + vent. 0.60×0.60",10.87,11.27],["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2 MOD","0.95×2.40 · un solo marco con la V6",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
 function tagSprite(text,x,y,z,dark,grp){
   const m=document.createElement('canvas').getContext('2d'); m.font='600 34px Inter, Arial, sans-serif';
   const w=Math.ceil(m.measureText(text).width)+30, c=document.createElement('canvas'); c.width=w; c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle=grp===G.equip ? (z>=-0.1?'rgba(31,122,85,.94)':'rgba(122,74,168,.94)') : (dark?'rgba(36,86,120,.92)':'rgba(176,72,34,.92)');   // servicios: verde = planta alta, morado = planta baja
+  g.fillStyle=text.includes(' MOD ') ? 'rgba(208,24,107,.95)' : grp===G.equip ? (z>=-0.1?'rgba(31,122,85,.94)':'rgba(122,74,168,.94)') : (dark?'rgba(36,86,120,.92)':'rgba(176,72,34,.92)');   // servicios: verde = planta alta, morado = planta baja
   g.beginPath(); g.roundRect ? g.roundRect(2,6,w-4,52,10) : g.rect(2,6,w-4,52); g.fill();
   g.fillStyle='#fff'; g.font='600 34px Inter, Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,33);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
@@ -1112,6 +1114,24 @@ tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
 const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
 
+// Modificaciones al plano: marcador con flecha cuya punta toca el elemento. Tamaño fijo en pantalla y siempre visible, también en planta.
+// si(): con qué opciones de cochera aplica cada una.
+const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()=>kMuro==='w'],['P13 30 cm',13.3,0,2.3,()=>kMuro==='w'],
+ ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p']];
+MODS.forEach(([t,x,y,z,si],i)=>{
+  const txt='MOD '+(i+1)+' · '+t, c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif';
+  g.font=F; const w=Math.ceil(g.measureText(txt).width)+32, h=112; c.width=w; c.height=h;
+  g.fillStyle='#d0186b'; g.strokeStyle='#fff'; g.lineWidth=4; g.lineJoin='round';
+  const m=w/2; g.beginPath(); g.moveTo(m-9,54); g.lineTo(m-9,78); g.lineTo(m-22,78); g.lineTo(m,108); g.lineTo(m+22,78); g.lineTo(m+9,78); g.lineTo(m+9,54); g.closePath(); g.stroke(); g.fill();
+  g.beginPath(); g.roundRect ? g.roundRect(3,3,w-6,52,12) : g.rect(3,3,w-6,52); g.stroke(); g.fill();
+  g.fillStyle='#fff'; g.font=F; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,m,30);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,sizeAttenuation:false}));
+  sp.center.set(0.5,0.03); sp.userData.k=w/h; sp.userData.si=si; sp.position.copy(V(x,y,z)); sp.renderOrder=12; G.mods.add(sp);
+});
+G.mods.visible=false;
+// alto del marcador ≈ 46 px en cualquier pantalla y con cualquier lente
+function escalaMods(){ const a=46/Math.max(stage.clientHeight,1)*2*Math.tan(camera.fov*Math.PI/360); G.mods.children.forEach(sp=>sp.scale.set(a*sp.userData.k,a,1)); }
+
 // ===== UI =====
 const $ = id=>document.getElementById(id);
 function applyVis(){
@@ -1119,6 +1139,7 @@ function applyVis(){
   G.main.visible=up; G.roof.visible=up && $('tRoof').checked;
   const eA=$('tEquip').checked, eB=$('tEquipB').checked; G.equip.visible=eA||eB;
   G.equip.children.forEach(sp=>{ sp.visible = (sp.userData.up ? up && eA : eB) && sp.userData.off!==true; });
+  G.mods.visible=$('tMod').checked && up; G.mods.children.forEach(sp=>{ sp.visible=sp.userData.si(); });
   G.labels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
   G.openLabels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
 }
@@ -1131,7 +1152,7 @@ $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
 $('tAutos').onchange = e=>abiertos.forEach(g=>g.visible=e.target.checked); abiertos.forEach(g=>g.visible=false);
 $('tTabla').onchange = e=>{ $('legend').hidden=!e.target.checked; };
 $('tNpt').onchange = e=>npts.forEach(t=>t.visible=e.target.checked);
-$('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis;
+$('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis; $('tMod').onchange = applyVis;
 G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
 // topes bajos detrás de las llantas traseras (3 cm sobre el tramo de 1 %)
 const topesP=autos.map((a,i)=>{ const g=new THREE.Group(), y=[2.70,2.63][i]; cochP.add(g); [-0.88,0.88].forEach(s=>box(g,s-0.17,s+0.17,y-0.05,y+0.05,-0.06,pisoP(2.8)+0.03,M.tope=M.tope||mk(0xe0b13a))); return g; });
@@ -1362,6 +1383,7 @@ function frame(now){
     controls.update();
     needle.style.transform='rotate('+(controls.getAzimuthalAngle()*180/Math.PI)+'deg)';
   }
+  if(G.mods.visible) escalaMods();
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
