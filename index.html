@@ -617,7 +617,7 @@ W(gm,[12.62,10.57],[12.62,15.22],T,0,ceilAt,{ext:true,wins:[[10.7,11.9,2.44,3.04
 W(gm,[8.59,10.57],[12.62,10.57],T,0,ceilAt,{ext:true,doors:[[10.91,11.91,2.4]]});
 // v15: entre baño de visitas y lavado no hay paso, solo dos V6 altas
 W(gm,[8.66,12.08],[12.62,12.08],Ti,0,ceilAt,{mat:M.wallIn,wins:[[9.46,10.63,2.44,3.04],[11.08,12.25,2.44,3.04]]});
-W(gm,[10.87,10.57],[10.87,12.08],Ti,0,ceilAt,{mat:M.wallIn,doors:[[10.97,11.90,2.4]]});   // P2 0.95×2.40
+W(gm,[10.87,10.57],[10.87,12.08],Ti,0,ceilAt,{mat:M.wallIn,doors:[[10.97,11.90,2.4]],wins:[[10.85,12.02,2.44,3.04]]});   // P2 0.95×2.40 y, centrada arriba, una V6 (no está en el plano)
 W(gm,[8.66,10.57],[8.66,12.04],0.2,0,ceilAt,{mat:M.wallIn});
 W(gm,[8.66,13.16],[8.66,15.22],0.2,0,ceilAt,{mat:M.wallIn});
 
@@ -859,11 +859,12 @@ W(ge,[7.21,8.27],[12.62,8.27],0.15,ZC,-0.22,{mat:M.conc});
 W(ge,[8.68,15.22],[12.62,15.22],0.17,ZC,-0.22,{mat:M.conc,doors:[[8.9,11.61,2.1]]});
 W(ge,[12.62,8.27],[12.62,15.22],0.15,ZC,-0.22,{mat:M.conc});
 box(ge,7.28,7.53,11.97,12.22,ZC,-0.22,M.conc); box(ge,8.54,8.79,11.97,12.22,ZC,-0.22,M.conc);
+// Cisternas Rotoplas de 5,000 L: 2.38 de diámetro × 1.33 de alto con tapa, boca de 0.60 (ficha técnica; coincide con la planta y el Corte A)
 [[8.53,9.69],[11.32,9.69]].forEach(([x,y])=>{
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(1.17,1.17,2.0,36), M.tank);
-  c.position.copy(V(x,y,ZC+1.1)); c.castShadow=true; ge.add(c);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.17,36,10,0,Math.PI*2,0,Math.PI/2), M.tank);
-  cap.scale.y=0.3; cap.position.copy(V(x,y,ZC+2.1)); ge.add(cap);
+  const R=1.19, H=1.33, hc=0.89, cil=(xx,yy,z0,z1,r0,r1)=>{ const m=addMesh(ge,new THREE.CylinderGeometry(r1,r0,z1-z0,48),M.tank); m.position.copy(V(xx,yy,ZC+(z0+z1)/2)); return m; };
+  cil(x,y,0,hc,R-0.03,R-0.03); [[0.28,0.41],[0.61,0.74]].forEach(([a,b])=>cil(x,y,a,b,R,R));   // cuerpo y anillos de refuerzo
+  const cap=addMesh(ge,new THREE.SphereGeometry(R-0.03,48,12,0,Math.PI*2,0,Math.PI/2),M.tank,false); cap.scale.y=(H-hc)/(R-0.03); cap.position.copy(V(x,y,ZC+hc));
+  cil(x,y+0.77,hc,1.25,0.32,0.32); cil(x,y+0.77,1.25,1.31,0.35,0.35);   // boca con tapa, hacia el norte
 });
 // Escalera: 17 peraltes, huella 0.30 m; el escalón 1 (más bajo) arranca en el muro del eje 11 (y = 18.24) y sube hacia el sur.
 // Escalera monolítica con la parte inferior inclinada (el espacio de abajo queda libre).
@@ -1061,7 +1062,7 @@ pisoTxt('7 % ↓',XT,1.5,-0.235,rampS,0.9,0.07); pisoTxt('11.5 % ↓',XT,0.5,-0.
 pisoTxt('NPT −0.385',XT,-0.35,-0.385-0.35*g18,G.terrain,1.4,g18); pisoTxt('18 % ↓',XT,-3.0,-0.385-3*g18,G.terrain,1.8,g18); pisoTxt('9 % ↓',XT,-6.2,-1.4325,G.terrain,1.6,0.09); pisoTxt('NPT −1.50',XT,-7.4,-1.49,G.terrain,1.8);
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
-const TAGS=[["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
+const TAGS=[["V6","fijo 1.20×0.60 + vent. 0.60×0.60",10.87,11.44],["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2","0.95×2.40",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
 function tagSprite(text,x,y,z,dark,grp){
   const m=document.createElement('canvas').getContext('2d'); m.font='600 34px Inter, Arial, sans-serif';
   const w=Math.ceil(m.measureText(text).width)+30, c=document.createElement('canvas'); c.width=w; c.height=64;
@@ -1104,7 +1105,7 @@ function tagSprite(text,x,y,z,dark,grp){
  ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples con ruedas (2 módulos)',15.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],['Mud',12.12,7.90,0.95],
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
- ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-0.6],['Cisterna 2 · 5,000 L',11.29,9.69,-0.6],['Tanque de gas LP · 480 L',7.76,-1.5,-2.45],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+ ['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-1.0],['Cisterna 2 · 5,000 L',11.29,9.69,-1.0],['Tanque de gas LP · 480 L',7.76,-1.5,-2.45],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
 tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
 const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
