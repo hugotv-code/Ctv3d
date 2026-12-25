@@ -293,7 +293,7 @@ h1{font-size:1.1rem}
     <p class="note">Fracc. Pedregal Playitas, Ensenada · modelo 3D del anteproyecto (planos 02 a 04).</p>
     <p class="note">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho (o dos dedos) para desplazar · gira dos dedos en círculo para rotar la vista.</p>
     <p class="note">Modelo aproximado: muros, losas y cubiertas se reconstruyeron de las plantas, fachadas y cortes. Faltan cancelería, mobiliario, topografía exacta y acabados. Los niveles de terreno se interpolaron de los cortes.</p>
-    <p class="note">Calle: solo están medidos el registro (−3.60), la calle sur (−3.72) y un punto del lindero (−1.70). El resto es aproximado, por la foto satelital y las curvas de nivel. La rampa sigue como en el plano (−1.50 en el lindero) y por eso queda arriba de la calle.</p>
+    <p class="note">Calle: solo están medidos el registro (−3.60), la calle sur (−3.72) un punto del lindero (−1.70) y el terreno junto al escalón 15 (−2.50). El resto es aproximado, por la foto satelital y las curvas de nivel. La rampa sigue como en el plano (−1.50 en el lindero) y por eso queda arriba de la calle.</p>
   </section>
 </div>
 </div>
@@ -722,8 +722,8 @@ mb(3.08,5.85,17.60,18.22,0,2.30); mb(3.08,5.85,10.70,11.25,0,2.30);
 
 // Escalera de acceso en U (plantas y Corte C): 25 peraltes, del firme (0.00) al patio poniente (−3.80).
 // 1–14 bajan al sur por el tramo este, 15–18 giran en abanico, 19–24 bajan al norte por el tramo oeste; el 25 es el piso del patio.
-// Medido en obra: huella 1 a −0.10, 2 a −0.25 y 15 a −2.20 (peraltes de 15 cm). Del 15 al patio (−3.80) faltan medidas: 10 peraltes iguales de 16 cm.
-const ESC={t:(1.24+5.70)/14, y0:1.24, z:k=>k<=0 ? 0 : (k<=15 ? -0.10-0.15*(k-1) : -2.20-0.16*(k-15))};
+// Medido en obra: el primer peralte es de 10 cm y todos los demás de 15 (huella 2 a −0.25, 15 a −2.20, 24 a −3.55). Falta medir el piso al pie de la escalera: el patio (−3.80) se midió junto al portón.
+const ESC={t:(1.24+5.70)/14, y0:1.24, z:k=>k<=0 ? 0 : -0.10-0.15*(k-1)};
 const escZ=y=>ESC.z(Math.min(Math.max(Math.ceil((ESC.y0-y)/ESC.t-1e-6),1),14));   // huella del tramo este en y
 (function(){
   const {t,y0}=ESC, F=-4.3;
@@ -958,11 +958,11 @@ const autos=[[sienna,[12.09,11.58],5.085],[sequoia,[15.11,14.99],5.21]];   // x 
 car(1.9,-3.7,-3.6); car(4.2,-3.7,-3.6);
 
 // ===== TERRENO =====
-// Calle Playa Hermosa. Medido en obra: registro (eje H, 5.90 m al sur del lindero) −3.60; calle sur (7 m del lindero) −3.72; lindero, 7 m al este del escalón 15, −1.70.
+// Calle Playa Hermosa. Medido en obra: registro (eje H, 5.90 m al sur del lindero) −3.60; calle sur (7 m del lindero) −3.72; lindero, 7 m al este del escalón 15, −1.70; terreno en la esquina sureste del escalón 15, −2.50.
 // Lo demás es aproximado: forma de la foto satelital (±1 m) y pendientes de las curvas de nivel del plano 02 (cada 0.20 m), bajadas para pasar por el −1.70.
 const LIN=-6.95, YREG=LIN-5.90;
 const interp=(P,x)=>{ if(x<=P[0][0]) return P[0][1]; for(let i=1;i<P.length;i++) if(x<=P[i][0]){ const a=P[i-1],b=P[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); } return P[P.length-1][1]; };
-const LINZ=[[-12,-4.90],[0,-3.95],[5.9,-3.80],[7.21,-3.45],[9.5,-2.74],[10.94,-2.49],[12.28,-2.29],[13.62,-2.08],[14.97,-1.88],[16.2,-1.70],[17.42,-1.48],[24,-0.45],[28,-0.35]];
+const LINZ=[[-12,-4.90],[0,-3.95],[5.9,-3.80],[7.21,-3.35],[9.5,-2.57],[16.2,-1.70],[17.42,-1.48],[24,-0.45],[28,-0.35]];
 const FIRZ=[[-12,-5.05],[5.87,-3.698],[7.21,-3.60],[11.3,-3.15],[13.62,-2.78],[16.2,-2.41],[20,-1.80],[28,-0.90]];
 const calleZ=(x,y)=>{ const a=interp(LINZ,x), b=interp(FIRZ,x); return y>=YREG ? b+(a-b)*(y-YREG)/(LIN-YREG) : b+0.02*(y-YREG); };
 function baseZ(x,y){
@@ -983,7 +983,8 @@ function rampZ(y){
 const sstep=(a,b,v)=>{ const t=Math.min(Math.max((v-a)/(b-a),0),1); return t*t*(3-2*t); };
 function terrainZ(x,y){
   if(y<LIN) return calleZ(x,y);
-  const z=terrainZ1(x,y);
+  let z=terrainZ1(x,y);
+  if(x>8.9 && x<10.0 && y<-4.2){ const n=y<-6.2 ? interp(LINZ,x)+(-2.50-interp(LINZ,x))*(y-LIN)/(-6.2-LIN) : -2.50; const q=sstep(-5.6,-4.2,y); z=n*(1-q)+z*q; }   // medido junto al escalón 15
   return (x>7.1 && x<9.95 && y>-7.6 && y<1.2) ? Math.min(z,(y<-5.7 ? ESC.z(16) : escZ(y))-0.06) : z;
 }
 function terrainZ1(x,y){
@@ -1010,7 +1011,7 @@ function terrainZ0(x,y){
   const pos=[],idx=[];
   const huecos=[[0,7.21,2.55,18.30],[0,2.40,18.30,21.18],[2.40,7.21,18.30,23.20],[7.21,8.68,15.22,21.18],[7.21,12.62,8.27,15.22]];   // interiores de la planta baja
   const malla=(a,b,n,ex)=>[...new Set([...Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),...ex])].sort((p,q)=>p-q);
-  const xs=malla(x0,x1,nx,huecos.flatMap(r=>[r[0],r[1]])), ys=malla(y0,y1,ny,[LIN-0.02,LIN,YREG,...huecos.flatMap(r=>[r[2],r[3]])]); nx=xs.length-1; ny=ys.length-1;
+  const xs=malla(x0,x1,nx,[9.4,9.98,...huecos.flatMap(r=>[r[0],r[1]])]), ys=malla(y0,y1,ny,[LIN-0.02,LIN,-6.2,YREG,...huecos.flatMap(r=>[r[2],r[3]])]); nx=xs.length-1; ny=ys.length-1;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++) pos.push(xs[i],terrainZ(xs[i],ys[j]),-ys[j]);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const cx=(xs[i]+xs[i+1])/2, cy=(ys[j]+ys[j+1])/2; if(huecos.some(r=>cx>r[0]&&cx<r[1]&&cy>r[2]&&cy<r[3])) continue;
@@ -1037,10 +1038,10 @@ function terrainZ0(x,y){
   walkables.push(addMesh(gt,geo,M.firme=mk(0x8f908c),false));
   const disco=(r,z0,z1,m)=>{ const d=addMesh(gt,new THREE.CylinderGeometry(r,r,z1-z0,40),m); d.position.copy(V(AXX.H,YREG,(z0+z1)/2)); return d; };
   walkables.push(disco(0.60,-4.0,-3.61,M.conc)); disco(0.35,-3.9,-3.60,M.steel);   // guarda de 1.20 y tapa de 0.70, a −3.60
-  // barda del vecino (altura supuesta, 1.60) y sus dos autos
+  // barda del vecino (altura supuesta, 1.60) y sus dos autos, uno al lado del otro al final de la calle
   const B=[[-4.2,-16.8],[2,-17.45],[8,-18.05],[14.4,-18.25],[21,-18.0]];
   for(let i=0;i<B.length-1;i++) W(gt,B[i],B[i+1],0.15,Math.min(calleZ(...B[i]),calleZ(...B[i+1]))-0.3,x=>calleZ(x,-18)+1.6,{mat:M.exist});
-  [[12.2,-16.0],[17.4,-16.0]].forEach(([x,y])=>{ const c=new THREE.Group(); box(c,-2.25,2.25,-0.9,0.9,0.25,0.85,M.car); box(c,-1,1,-0.8,0.8,0.85,1.4,M.car); c.position.copy(V(x,y,calleZ(x,y))); c.rotation.z=Math.atan((calleZ(x+1,y)-calleZ(x-1,y))/2); gt.add(c); });
+  [[17.0,-16.6],[17.0,-14.0]].forEach(([x,y])=>{ const c=new THREE.Group(); box(c,-2.25,2.25,-0.9,0.9,0.25,0.85,M.car); box(c,-1,1,-0.8,0.8,0.85,1.4,M.car); c.position.copy(V(x,y,calleZ(x,y))); c.rotation.z=Math.atan((calleZ(x+1,y)-calleZ(x-1,y))/2); gt.add(c); });
 })();
 
 // Rampa de acceso (opción 3): losa de 0.30 m con perfil quebrado, de la calle (y=−6.95) a 1.5 m dentro de la cochera
@@ -1066,7 +1067,7 @@ function label(text,x,y,z){
   sp.scale.set(2.8,0.7,1); sp.position.copy(V(x,y,z)); sp.userData.up = z>=0; sp.renderOrder=10; G.labels.add(sp);
 }
 [['Sala',3.0,2.1,1.5],['Closet',4.7,19.85,1.9],['Closet',4.45,17.9,1.5],['Closet',4.45,10.9,1.5],['Closet',4.7,18.7,-1.6],['Cocina',2.6,8.4,1.5],['Comedor',2.94,5.43,1.3],['Recámara 01',4.5,23,1.5],['Recámara 02',3,16,1.5],['Recámara 03',3,12.5,1.5],['Acceso',8.6,2.4,1.5],['Tapanco Recámara 02',4.4,17.1,3.9],['Tapanco Recámara 03',4.4,11.7,3.9],['Mezzanine',6.6,6.5,3.7],
- ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.0],['Calle Playa Hermosa',3.0,-10.2,-2.9],['Firme existente',-2.0,-15.0,-3.5],['Autos del vecino',14.8,-16.0,0.2],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
+ ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.0],['Calle Playa Hermosa',3.0,-10.2,-2.9],['Firme existente',-2.0,-15.0,-3.5],['Autos del vecino',17.0,-15.3,0.2],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
 
 // Niveles (NPT) y pendientes escritos en el piso. La flecha apunta cuesta abajo; m = pendiente dz/dy del piso
 const npts=[], AZUL='#1257d6';   // azul = nivel medido en obra, distinto al de la planta
@@ -1153,20 +1154,20 @@ const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()
 const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
  ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB],
  ['Escalón 15','−2.20 · antes −2.28',8.35,-5.98,ESC.z(15)],['Lindero este','−1.70 · curvas −1.05',16.2,LIN,-1.70],
- ['Registro','−3.60 · no está en el plano',AXX.H,YREG,-3.60],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72]];
+ ['Registro','−3.60 · no está en el plano',AXX.H,YREG,-3.60,100],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72],['Tierra, escalón 15','−2.50 · 30 cm abajo',9.55,-6.2,-2.50,110]];
 // marcador: letrero de una o dos líneas con flecha; la punta queda en el punto
-function marcador(grp,lin,x,y,z,color,si){
+function marcador(grp,lin,x,y,z,color,si,ext=0){   // ext: flecha más larga, para que no se encimen dos letreros vecinos
   const c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif', b=lin.length*40+12;
-  g.font=F; const w=Math.ceil(Math.max(...lin.map(t=>g.measureText(t).width)))+32, h=b+60, m=w/2; c.width=w; c.height=h;
+  g.font=F; const w=Math.ceil(Math.max(...lin.map(t=>g.measureText(t).width)))+32, h=b+60+ext, m=w/2; c.width=w; c.height=h;
   g.fillStyle=color; g.strokeStyle='#fff'; g.lineWidth=4; g.lineJoin='round';
-  g.beginPath(); g.moveTo(m-9,b+2); g.lineTo(m-9,b+26); g.lineTo(m-22,b+26); g.lineTo(m,b+56); g.lineTo(m+22,b+26); g.lineTo(m+9,b+26); g.lineTo(m+9,b+2); g.closePath(); g.stroke(); g.fill();
+  g.beginPath(); g.moveTo(m-9,b+2); g.lineTo(m-9,b+26+ext); g.lineTo(m-22,b+26+ext); g.lineTo(m,b+56+ext); g.lineTo(m+22,b+26+ext); g.lineTo(m+9,b+26+ext); g.lineTo(m+9,b+2); g.closePath(); g.stroke(); g.fill();
   g.beginPath(); g.roundRect ? g.roundRect(3,3,w-6,b,12) : g.rect(3,3,w-6,b); g.stroke(); g.fill();
   g.fillStyle='#fff'; g.font=F; g.textAlign='center'; g.textBaseline='middle'; lin.forEach((t,i)=>g.fillText(t,m,30+40*i));
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,sizeAttenuation:false}));
-  sp.center.set(0.5,0.03); Object.assign(sp.userData,{w,h,si}); sp.position.copy(V(x,y,z)); sp.renderOrder=12; grp.add(sp);
+  sp.center.set(0.5,4/h); Object.assign(sp.userData,{w,h,si}); sp.position.copy(V(x,y,z)); sp.renderOrder=ext ? 11.5 : 12; grp.add(sp);
 }
 MODS.forEach(([t,x,y,z,si],i)=>marcador(G.mods,['MOD '+(i+1)+' · '+t],x,y,z,'#d0186b',si));
-OBRA.forEach(([t,n,x,y,z],i)=>marcador(G.obra,['OBRA '+(i+1)+' · '+t,n],x,y,z,AZUL,null));
+OBRA.forEach(([t,n,x,y,z,ext],i)=>marcador(G.obra,['OBRA '+(i+1)+' · '+t,n],x,y,z,AZUL,null,ext));
 G.mods.visible=G.obra.visible=false;
 // letra del mismo tamaño en cualquier pantalla y con cualquier lente
 function escalaMarcas(){ const a=0.41/Math.max(stage.clientHeight,1)*2*Math.tan(camera.fov*Math.PI/360); [G.mods,G.obra].forEach(gr=>gr.children.forEach(sp=>sp.scale.set(a*sp.userData.w,a*sp.userData.h,1))); }
