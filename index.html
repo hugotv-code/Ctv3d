@@ -282,6 +282,7 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tEquip"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#1f7a55"></i>Servicios, planta alta</label>
       <label class="tog"><input type="checkbox" id="tEquipB"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#7a4aa8"></i>Servicios, planta baja</label>
       <label class="tog"><input type="checkbox" id="tMod"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#d0186b"></i>Modificaciones</label>
+      <label class="tog"><input type="checkbox" id="tObra"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#1257d6"></i>Medido en obra</label>
     </div>
   </section>
 
@@ -365,7 +366,7 @@ const extWalls=[];
 const walkables=[];   // pisos, losas, escalones y rampa sobre los que se camina
 const colliders=[];
 const openings=[];    // puertas y ventanas (para sus etiquetas)   // muros (rectángulos en planta con rango de altura)
-const G = {terrain:new THREE.Group(), roof:new THREE.Group(), exist:new THREE.Group(), main:new THREE.Group(), labels:new THREE.Group(), openLabels:new THREE.Group(), equip:new THREE.Group(), axes:new THREE.Group(), mods:new THREE.Group()};
+const G = {terrain:new THREE.Group(), roof:new THREE.Group(), exist:new THREE.Group(), main:new THREE.Group(), labels:new THREE.Group(), openLabels:new THREE.Group(), equip:new THREE.Group(), axes:new THREE.Group(), mods:new THREE.Group(), obra:new THREE.Group()};
 Object.values(G).forEach(g=>scene.add(g));
 
 // Funciones de cubierta (altura de la cara superior)
@@ -1039,11 +1040,11 @@ function label(text,x,y,z){
  ['Cochera',13.6,4.2,1.2],['Terraza',14.9,12,0.8],['Cuarto de lavar',10.6,13.7,1.5],['Baño de visitas',10.4,11.0,1.5],['Taller',3.7,10,-2],['Recámara 04',4.8,20.7,-1.5],['Cuarto de máquinas',10.2,11.5,-1.2],['Tanque de gas LP 480 L',7.76,-1.5,-2.0],['Calle −1.50',13.6,-7.2,-0.6],['Rampa 18 %',13.6,-3.0,-0.1],['Umbral −0.385',13.6,0.2,-0.1]].forEach(l=>label(...l));
 
 // Niveles (NPT) y pendientes escritos en el piso. La flecha apunta cuesta abajo; m = pendiente dz/dy del piso
-const npts=[];
-function pisoTxt(text,x,y,z,grp,w=1.2,m=0){
+const npts=[], AZUL='#1257d6';   // azul = nivel medido en obra, distinto al de la planta
+function pisoTxt(text,x,y,z,grp,w=1.2,m=0,col='#1d1d1b'){
   const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
   let f=96; do{ g.font='700 '+f+'px Inter, Arial, sans-serif'; f-=4; }while(f>30 && g.measureText(text).width>480);
-  g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=16; g.strokeStyle='rgba(255,255,255,.95)'; g.strokeText(text,256,68); g.fillStyle='#1d1d1b'; g.fillText(text,256,68);
+  g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=16; g.strokeStyle='rgba(255,255,255,.95)'; g.strokeText(text,256,68); g.fillStyle=col; g.fillText(text,256,68);
   const t=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(c),{anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy())}),transparent:true,clippingPlanes:[clip],depthWrite:false}));
   t.rotation.x=-Math.PI/2+Math.atan(m); t.position.copy(V(x,y,z+0.015)); t.renderOrder=5; t.userData.t=text; grp.add(t); npts.push(t);
 }
@@ -1052,8 +1053,8 @@ function pisoTxt(text,x,y,z,grp,w=1.2,m=0){
  ['NPT +0.06',10.5,13.6,1.4],['NPT +0.06',9.9,11.5,0.9],['NPT +0.06',11.45,11.3,0.8],['NPT +0.06',10.8,9.4,1.4],['NPT +0.06',8.4,6.7,1.4]].forEach(([t,x,y,w])=>pisoTxt(t,x,y,NPT,gm,w));
 pisoTxt('NPT 0.00',8.3,3.0,0,gm,1.2); pisoTxt('NPT +2.96',6.58,8.6,2.96,gm,1.0);
 pisoTxt('NPT +2.44',3.37,17.1,2.44,gm,0.66); pisoTxt('NPT +2.44',3.37,11.7,2.44,gm,0.66);
-pisoTxt('NPT −3.44',3.6,17.3,zTal(17.3),ge,1.8,PTAL); pisoTxt('1 % ↓',3.6,10.5,zTal(10.5),ge,1.6,PTAL); pisoTxt('NPT −3.59',3.6,4.0,zTal(4.0),ge,1.8,PTAL); pisoTxt('NPT −2.80',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.80',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.80',7.95,19.7,ZB,ge,1.0); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
-pisoTxt('NPT −3.09',7.80,-2.52,ZN,ge,0.6); pisoTxt('NPT −3.80',3.2,1.2,-3.80,G.terrain,1.8);
+pisoTxt('NPT −3.44',3.6,17.3,zTal(17.3),ge,1.8,PTAL,AZUL); pisoTxt('1 % ↓',3.6,10.5,zTal(10.5),ge,1.6,PTAL); pisoTxt('NPT −3.59',3.6,4.0,zTal(4.0),ge,1.8,PTAL,AZUL); pisoTxt('NPT −2.80',4.7,20.0,ZB,ge,1.4,0,AZUL); pisoTxt('NPT −2.80',1.35,20.0,ZB,ge,0.9,0,AZUL); pisoTxt('NPT −2.80',7.95,19.7,ZB,ge,1.0,0,AZUL); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
+pisoTxt('NPT −3.09',7.80,-2.52,ZN,ge,0.6); pisoTxt('NPT −3.80',3.2,1.2,-3.80,G.terrain,1.8,0,AZUL);
 // cochera, terraza y rampas: cambian con la opción de piso
 const XT=13.43, enP=[cochP,rampP], g18=0.98/5.45;
 pisoTxt('NPT +0.035',XT,7.92-0.66,pisoP(7.26),cochP,1.1,0.01); pisoTxt('1 % ↓',XT,5.0,pisoP(5.0),cochP,0.68,0.01); pisoTxt('NPT −0.02',XT,3.05,pisoP(3.05),cochP,0.62,0.01);
@@ -1118,19 +1119,25 @@ G.equip.visible=false;
 // si(): con qué opciones de cochera aplica cada una.
 const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()=>kMuro==='w'],['P13 30 cm',13.3,0,2.3,()=>kMuro==='w'],
  ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p']];
-MODS.forEach(([t,x,y,z,si],i)=>{
-  const txt='MOD '+(i+1)+' · '+t, c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif';
-  g.font=F; const w=Math.ceil(g.measureText(txt).width)+32, h=112; c.width=w; c.height=h;
-  g.fillStyle='#d0186b'; g.strokeStyle='#fff'; g.lineWidth=4; g.lineJoin='round';
-  const m=w/2; g.beginPath(); g.moveTo(m-9,54); g.lineTo(m-9,78); g.lineTo(m-22,78); g.lineTo(m,108); g.lineTo(m+22,78); g.lineTo(m+9,78); g.lineTo(m+9,54); g.closePath(); g.stroke(); g.fill();
-  g.beginPath(); g.roundRect ? g.roundRect(3,3,w-6,52,12) : g.rect(3,3,w-6,52); g.stroke(); g.fill();
-  g.fillStyle='#fff'; g.font=F; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,m,30);
+// Niveles medidos en obra que no coinciden con la planta (azul): no son cambios de diseño, son correcciones al plano
+const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
+ ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB]];
+// marcador: letrero de una o dos líneas con flecha; la punta queda en el punto
+function marcador(grp,lin,x,y,z,color,si){
+  const c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif', b=lin.length*40+12;
+  g.font=F; const w=Math.ceil(Math.max(...lin.map(t=>g.measureText(t).width)))+32, h=b+60, m=w/2; c.width=w; c.height=h;
+  g.fillStyle=color; g.strokeStyle='#fff'; g.lineWidth=4; g.lineJoin='round';
+  g.beginPath(); g.moveTo(m-9,b+2); g.lineTo(m-9,b+26); g.lineTo(m-22,b+26); g.lineTo(m,b+56); g.lineTo(m+22,b+26); g.lineTo(m+9,b+26); g.lineTo(m+9,b+2); g.closePath(); g.stroke(); g.fill();
+  g.beginPath(); g.roundRect ? g.roundRect(3,3,w-6,b,12) : g.rect(3,3,w-6,b); g.stroke(); g.fill();
+  g.fillStyle='#fff'; g.font=F; g.textAlign='center'; g.textBaseline='middle'; lin.forEach((t,i)=>g.fillText(t,m,30+40*i));
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,sizeAttenuation:false}));
-  sp.center.set(0.5,0.03); sp.userData.k=w/h; sp.userData.si=si; sp.position.copy(V(x,y,z)); sp.renderOrder=12; G.mods.add(sp);
-});
-G.mods.visible=false;
-// alto del marcador ≈ 46 px en cualquier pantalla y con cualquier lente
-function escalaMods(){ const a=46/Math.max(stage.clientHeight,1)*2*Math.tan(camera.fov*Math.PI/360); G.mods.children.forEach(sp=>sp.scale.set(a*sp.userData.k,a,1)); }
+  sp.center.set(0.5,0.03); Object.assign(sp.userData,{w,h,si}); sp.position.copy(V(x,y,z)); sp.renderOrder=12; grp.add(sp);
+}
+MODS.forEach(([t,x,y,z,si],i)=>marcador(G.mods,['MOD '+(i+1)+' · '+t],x,y,z,'#d0186b',si));
+OBRA.forEach(([t,n,x,y,z],i)=>marcador(G.obra,['OBRA '+(i+1)+' · '+t,n],x,y,z,AZUL,null));
+G.mods.visible=G.obra.visible=false;
+// letra del mismo tamaño en cualquier pantalla y con cualquier lente
+function escalaMarcas(){ const a=0.41/Math.max(stage.clientHeight,1)*2*Math.tan(camera.fov*Math.PI/360); [G.mods,G.obra].forEach(gr=>gr.children.forEach(sp=>sp.scale.set(a*sp.userData.w,a*sp.userData.h,1))); }
 
 // ===== UI =====
 const $ = id=>document.getElementById(id);
@@ -1152,7 +1159,7 @@ $('tOpen').onchange = e=>G.openLabels.visible=e.target.checked;
 $('tAutos').onchange = e=>abiertos.forEach(g=>g.visible=e.target.checked); abiertos.forEach(g=>g.visible=false);
 $('tTabla').onchange = e=>{ $('legend').hidden=!e.target.checked; };
 $('tNpt').onchange = e=>npts.forEach(t=>t.visible=e.target.checked);
-$('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis; $('tMod').onchange = applyVis;
+$('tEquip').onchange = applyVis; $('tEquipB').onchange = applyVis; $('tMod').onchange = applyVis; $('tObra').onchange = e=>{ G.obra.visible=e.target.checked; };
 G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position.z>-8.3 && s.position.y<2).forEach(s=>{ s.userData.cochY=s.position.y; });
 // topes bajos detrás de las llantas traseras (3 cm sobre el tramo de 1 %)
 const topesP=autos.map((a,i)=>{ const g=new THREE.Group(), y=[2.70,2.63][i]; cochP.add(g); [-0.88,0.88].forEach(s=>box(g,s-0.17,s+0.17,y-0.05,y+0.05,-0.06,pisoP(2.8)+0.03,M.tope=M.tope||mk(0xe0b13a))); return g; });
@@ -1383,7 +1390,7 @@ function frame(now){
     controls.update();
     needle.style.transform='rotate('+(controls.getAzimuthalAngle()*180/Math.PI)+'deg)';
   }
-  if(G.mods.visible) escalaMods();
+  if(G.mods.visible || G.obra.visible) escalaMarcas();
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
