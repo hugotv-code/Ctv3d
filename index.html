@@ -196,7 +196,7 @@ h1{font-size:1.1rem}
 <div id="main">
 <div id="stage">
   <div id="loading">Cargando modelo…</div>
-  <div id="hint">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho para desplazar</div>
+  <div id="hint">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho para desplazar · gira dos dedos para rotar</div>
   <div id="compass" title="Norte"><svg viewBox="0 0 30 30" id="needle"><path d="M15 3 L20 17 L15 14.5 L10 17 Z" fill="var(--accent)"/><path d="M15 27 L20 17 L15 14.5 L10 17 Z" fill="var(--muted)" opacity=".55"/><text x="15" y="11.5" font-size="6" text-anchor="middle" fill="var(--accent-fg)" font-family="Inter,sans-serif" font-weight="700">N</text></svg></div>
   <div id="walkhud">
     <div class="wtxt"><b>Recorrido</b> · W A S D o flechas para caminar · mouse para mirar (un clic captura el cursor) · Shift corre · Esc sale</div>
@@ -211,7 +211,7 @@ h1{font-size:1.1rem}
     <span>Cochera</span><b id="lvlCoch">+0.035 m</b>
     <span>Umbral de cochera</span><b>−0.385 m</b>
     <span>Calle (NPT)</span><b>−1.50 m</b>
-    <span>Recámara 04</span><b>−2.88 m</b>
+    <span>Recámara 04 y descanso</span><b>−2.80 m</b>
     <span>Cisternas</span><b>−2.60 m</b>
     <span>Taller (existente)</span><b>−3.44 a −3.59 m</b>
     <span>Cumbrera</span><b>+5.71 m</b>
@@ -287,7 +287,7 @@ h1{font-size:1.1rem}
   <section class="sheet" id="sh-info" role="dialog" aria-label="Información">
     <div class="shead"><i class="grab"></i><h2>Acerca del modelo</h2><button class="sx" aria-label="Cerrar">✕</button></div>
     <p class="note">Fracc. Pedregal Playitas, Ensenada · modelo 3D del anteproyecto (planos 02 a 04).</p>
-    <p class="note">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho (o dos dedos) para desplazar.</p>
+    <p class="note">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho (o dos dedos) para desplazar · gira dos dedos en círculo para rotar la vista.</p>
     <p class="note">Modelo aproximado: muros, losas y cubiertas se reconstruyeron de las plantas, fachadas y cortes. Faltan cancelería, mobiliario, topografía exacta y acabados. Los niveles de terreno se interpolaron de los cortes.</p>
   </section>
 </div>
@@ -819,16 +819,17 @@ M.steel=mk(0x6d7580,{roughness:.45,metalness:.55});
   box(ge,x0,x1,yc-fw/2,yc+fw/2,zt-d,zt-d+tf,M.steel);
   box(ge,x0,x1,yc-tw/2,yc+tw/2,zt-d+tf,zt-tf,M.steel);
 });
-// Recámara 04, baño y descanso (nivel −2.88)
-const ZB=-2.88;
-slab(ge,[2.40,7.21,18.30,23.20],ZB,0.2,M.conc);
-slab(ge,[0,2.40,18.30,21.18],ZB,0.2,M.conc);
-slab(ge,[7.21,8.68,18.30,21.18],ZB,0.2,M.conc);
+// Recámara 04, baño y descanso: −2.80, medido en obra (65 cm arriba del piso norte del taller); la planta dice −2.88.
+// Las ventanas conservan la altura de las fachadas (referida a ±0.00).
+const ZB=-2.80;
+slab(ge,[2.40,7.21,18.30,23.20],ZB,0.28,M.conc);
+slab(ge,[0,2.40,18.30,21.18],ZB,0.28,M.conc);
+slab(ge,[7.21,8.68,18.30,21.18],ZB,0.28,M.conc);
 W(ge,[2.40,23.20],[7.21,23.20],0.16,ZB,-0.22,{ext:true,mat:M.wall});
-W(ge,[2.40,21.18],[2.40,23.20],0.16,ZB,-0.22,{ext:true,mat:M.wall,wins:[[21.26,21.61,0.25,2.45]]});
-W(ge,[7.21,18.30],[7.21,23.20],0.21,ZB,-0.22,{mat:M.wall,doors:[[19.20,20.15,2.44,'P2 · 0.95×2.44']],wins:[[21.2,22.37,1.0,2.2]]});
-W(ge,[0,18.30],[0,21.18],0.15,ZB,-0.22,{ext:true,mat:M.wall,wins:[[18.66,19.62,1.54,2.10]]});
-W(ge,[0,21.18],[2.40,21.18],0.15,ZB,-0.22,{ext:true,mat:M.wall,wins:[[0.24,1.20,1.54,2.10]]});
+W(ge,[2.40,21.18],[2.40,23.20],0.16,ZB,-0.22,{ext:true,mat:M.wall,wins:[[21.26,21.61,0.17,2.37]]});
+W(ge,[7.21,18.30],[7.21,23.20],0.21,ZB,-0.22,{mat:M.wall,doors:[[19.20,20.15,2.44,'P2 · 0.95×2.44']],wins:[[21.2,22.37,0.92,2.12]]});
+W(ge,[0,18.30],[0,21.18],0.15,ZB,-0.22,{ext:true,mat:M.wall,wins:[[18.66,19.62,1.46,2.02]]});
+W(ge,[0,21.18],[2.40,21.18],0.15,ZB,-0.22,{ext:true,mat:M.wall,wins:[[0.24,1.20,1.46,2.02]]});
 W(ge,[2.40,18.30],[2.40,21.18],0.15,ZB,-0.22,{mat:M.wallIn,doors:[[19.78,20.74,2.44]]});   // P2 0.95×2.44
 W(ge,[2.40,18.30],[7.21,18.30],0.16,ZB,-0.22,{mat:M.wall});
 // v16: cama, burós y clóset de R04; salida de W.C. existente en el taller
@@ -849,8 +850,8 @@ box(ge,0.11,1.22,18.62,19.68,ZB,ZB+0.04,M.conc);
 W(ge,[1.22,18.62],[1.22,19.68],0.02,ZB,ZB+2.0,{mat:M.glass});
 W(ge,[0.11,19.68],[1.22,19.68],0.02,ZB,ZB+2.0,{mat:M.glass});
 box(ge,1.65,2.20,18.85,19.25,ZB,ZB+0.40,M.pillow); box(ge,1.65,2.20,18.62,18.85,ZB,ZB+0.80,M.pillow);
-W(ge,[7.21,21.18],[8.68,21.18],0.17,ZB,-0.22,{mat:M.conc});
-W(ge,[8.68,15.21],[8.68,21.18],0.15,ZB,-0.22,{mat:M.conc});
+W(ge,[7.21,21.18],[8.68,21.18],0.17,ZB,-0.22,{ext:true,mat:M.conc});   // muros norte y este del nicho de la escalera
+W(ge,[8.68,15.21],[8.68,21.18],0.15,ZB,-0.22,{ext:true,mat:M.conc});
 // Cuarto de máquinas: ejes H–M (7.21 → 12.62) y 4–8 (8.27 → 15.22)
 const ZC=-2.6;
 slab(ge,[7.21,12.62,8.27,15.22],ZC,0.2,M.conc);
@@ -890,8 +891,8 @@ function stepNum(n,x,y,z,grp){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(0.27,0.27), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,clippingPlanes:[clip],depthWrite:false}));
   m.rotation.x=-Math.PI/2; m.position.copy(V(x,y,z)); m.renderOrder=5; (grp||ge).add(m);
 }
-const RISER=(2.88+NPT)/17, TREAD=0.30, YS=18.24;
-slab(ge,[7.21,8.68,15.22,18.30],ZB,0.2,M.conc);
+const RISER=(NPT-ZB)/17, TREAD=0.30, YS=18.24;
+slab(ge,[7.21,8.68,15.22,18.30],ZB,0.28,M.conc);
 hollowStair(ge,{n:17,t:TREAD,r:RISER,z0:ZB,s0:YS,c0:7.27,c1:8.6,th:0.17,dir:'S'});
 for(let n=1;n<=17;n++){
   const ya=YS-n*TREAD, yb=YS-(n-1)*TREAD, top=ZB+n*RISER;
@@ -1046,7 +1047,7 @@ function pisoTxt(text,x,y,z,grp,w=1.2,m=0){
  ['NPT +0.06',10.5,13.6,1.4],['NPT +0.06',9.9,11.5,0.9],['NPT +0.06',11.45,11.3,0.8],['NPT +0.06',10.8,9.4,1.4],['NPT +0.06',8.4,6.7,1.4]].forEach(([t,x,y,w])=>pisoTxt(t,x,y,NPT,gm,w));
 pisoTxt('NPT 0.00',8.3,3.0,0,gm,1.2); pisoTxt('NPT +2.96',6.58,8.6,2.96,gm,1.0);
 pisoTxt('NPT +2.44',3.37,17.1,2.44,gm,0.66); pisoTxt('NPT +2.44',3.37,11.7,2.44,gm,0.66);
-pisoTxt('NPT −3.44',3.6,17.3,zTal(17.3),ge,1.8,PTAL); pisoTxt('1 % ↓',3.6,10.5,zTal(10.5),ge,1.6,PTAL); pisoTxt('NPT −3.59',3.6,4.0,zTal(4.0),ge,1.8,PTAL); pisoTxt('NPT −2.88',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.88',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
+pisoTxt('NPT −3.44',3.6,17.3,zTal(17.3),ge,1.8,PTAL); pisoTxt('1 % ↓',3.6,10.5,zTal(10.5),ge,1.6,PTAL); pisoTxt('NPT −3.59',3.6,4.0,zTal(4.0),ge,1.8,PTAL); pisoTxt('NPT −2.80',4.7,20.0,ZB,ge,1.4); pisoTxt('NPT −2.80',1.35,20.0,ZB,ge,0.9); pisoTxt('NPT −2.80',7.95,19.7,ZB,ge,1.0); pisoTxt('NPT −2.60',9.9,12.2,-2.6,ge,1.2);
 pisoTxt('NPT −3.09',7.80,-2.52,ZN,ge,0.6); pisoTxt('NPT −3.80',3.2,1.2,-3.80,G.terrain,1.8);
 // cochera, terraza y rampas: cambian con la opción de piso
 const XT=13.43, enP=[cochP,rampP], g18=0.98/5.45;
@@ -1318,6 +1319,24 @@ function walkStep(dt){
   $('bWalk').onclick=()=>{ if(walk.on) exitWalk(); else enterWalk('sala'); };
   $('bWalkExit').onclick=exitWalk;
   $('walkSpot').onchange=e=>{ place(e.target.value); walk.drag=null; e.target.blur(); };
+})();
+
+// Giro con dos dedos: al girarlos en círculo, la vista rota (azimut) alrededor del punto que se mira.
+// Se suma al pellizco y al desplazamiento de OrbitControls; los primeros 7° no cuentan, para que un pellizco normal no gire la vista.
+(function(){
+  const dom=renderer.domElement, UMBRAL=7*Math.PI/180, EJE=new THREE.Vector3(0,1,0), off=new THREE.Vector3();
+  let prev=null, acum=0, activo=false;
+  const ang=t=>Math.atan2(t[1].clientY-t[0].clientY, t[1].clientX-t[0].clientX);
+  const inicio=e=>{ prev=e.touches.length===2 ? ang(e.touches) : null; acum=0; activo=false; };
+  ['touchstart','touchend','touchcancel'].forEach(n=>dom.addEventListener(n,inicio,{passive:true}));
+  dom.addEventListener('touchmove',e=>{
+    if(prev===null || e.touches.length!==2 || walk.on) return;
+    const a=ang(e.touches); let d=a-prev; prev=a;
+    if(d>Math.PI) d-=2*Math.PI; else if(d<-Math.PI) d+=2*Math.PI;
+    if(!activo){ acum+=d; if(Math.abs(acum)<UMBRAL) return; activo=true; d=acum-Math.sign(acum)*UMBRAL; }
+    tween=null; off.copy(camera.position).sub(controls.target).applyAxisAngle(EJE,d);
+    camera.position.copy(controls.target).add(off); controls.update();
+  },{passive:true});
 })();
 
 function resize(){
