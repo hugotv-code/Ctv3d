@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora de campo</title><meta name="theme-color" content="#f47a20"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a18);--ink:light-dark(#1f1e1a,#f1efe8);--mut:light-dark(#625f57,#b3afa3);--line:light-dark(#d3d0c6,#45423b);--soft:light-dark(#f4f2ec,#262521);--cover:light-dark(#f47a20,#b94f08);--onc:light-dark(#221203,#fff);--blue:light-dark(#135a9e,#7fbcf2);--onb:light-dark(#fff,#0d1a26);--bad:light-dark(#b3201a,#ff9287)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Roboto,system-ui,sans-serif;padding-bottom:110px}
+h1,h2,p{margin:0}h1{font-size:28px;line-height:1.1}h2{font-size:21px}.in{max-width:720px;margin:auto;padding-inline:16px}.mut{color:var(--mut)}small{font-size:14px}
+header{background:var(--cover);color:var(--onc);padding-block:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;line-height:1.2;color:inherit;min-height:50px;padding:10px 18px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}button.pri{background:var(--blue);color:var(--onb);border-color:var(--blue)}button.bad{color:var(--bad)}button:disabled{opacity:.5}
+input,select,textarea{font:inherit;color:inherit;width:100%;min-height:50px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}textarea{min-height:130px}label{display:block;font-weight:600;font-size:15px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--soft);border-radius:8px;padding:16px;margin-top:16px}.card>*+*{margin-top:12px}.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.r p{overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}.bar button{flex:1}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.f{grid-column:1/-1}.th{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.th button{width:92px;height:92px;min-height:0;padding:0;overflow:hidden;position:relative}.th img{width:100%;height:100%;object-fit:cover}.th span{position:absolute;right:3px;top:3px;background:#000b;color:#fff;border-radius:4px;padding:1px 8px}
+#msg{position:fixed;left:16px;right:16px;bottom:96px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:8px;z-index:5}.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:50px;padding:10px 18px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:17px}.file input{position:absolute;inset:0;opacity:0;height:100%}
+</style></head><body>
+<header><div class="in"><small>Bitácora de campo <span id="net"></span></small><h1 id="pn">Sin proyecto</h1></div></header>
+<main class="in">
+<div id="home">
+<div class="card"><label>Tu nombre<input id="who" autocomplete="name" placeholder="Queda en cada registro"></label><div class="row"><label class="file">Cargar proyecto<input type="file" id="pf" accept=".txt,.json,text/plain"></label><small class="mut" id="pi" style="flex:1 1 200px"></small></div></div>
+<div class="row" style="justify-content:space-between;margin-top:24px"><h2>Registros</h2><small class="mut" id="ct"></small></div><div id="ls"></div>
+<div class="card"><h2>Enviar al volver la señal</h2><p>Se arma un archivo con tus registros y fotos. Mándalo por WhatsApp o correo a quien tenga la Bitácora geotécnica, que lo importa con un botón.</p><div class="row"><button class="pri" id="send">Enviar pendientes</button><button id="again">Enviar todo otra vez</button><button id="clr" class="bad">Borrar enviados</button></div><small class="mut" id="st"></small></div>
+<div class="card"><h2>Tu opinión de la app</h2><p>¿Qué falta, qué sobra, qué no se entiende? Se guarda aquí aunque no haya señal.</p><textarea id="op" aria-label="Tu opinión de la app" placeholder="Ej.: agregar número de caja de núcleos, letra más grande…"></textarea><button id="os">Enviar opinión</button></div>
+</div>
+<form id="ed" hidden novalidate><div class="g">
+<label>Tipo<select id="tipo"></select></label><label>Punto<select id="punto"></select></label>
+<label class="f">Qué se hizo o pasó<textarea id="texto" placeholder="Escribe o dicta con el micrófono del teclado"></textarea></label>
+<div class="f"><div class="row"><label class="file">Tomar foto<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="file">De la galería<input type="file" id="gal" accept="image/*" multiple></label></div><div class="th" id="th"></div></div>
+<div class="f"><button type="button" id="gps">Tomar GPS</button> <small id="gm" class="mut">Funciona sin señal; a cielo abierto tarda menos.</small></div>
+<label>Avance (m)<input id="avance" inputmode="decimal"></label><label>Horas de máquina<input id="horas" inputmode="decimal"></label>
+<label>Personal<input id="personal"></label><label>Equipo<input id="equipo"></label><label class="f">Clima<input id="clima"></label>
+<label class="f">Pendiente que deja<input id="pend"></label><label>Responsable<input id="pendResp"></label><label>Fecha límite<input id="pendFecha" type="date"></label>
+<label>Fecha (vacía = al guardar)<input id="fecha" type="date"></label><label>Hora<input id="hora" type="time"></label>
+</div><p id="er" role="alert" style="color:var(--bad);font-weight:600;margin-top:12px"></p><button type="button" class="bad" id="del" style="margin-top:14px" hidden>Eliminar registro</button></form>
+</main>
+<div class="bar"><div class="in row"><button class="pri" id="b1">Nuevo registro</button><button id="b2" hidden>Cancelar</button></div></div><div id="msg" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const L=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('bc:'+k));v===null?localStorage.removeItem('bc:'+k):localStorage.setItem('bc:'+k,JSON.stringify(v))}catch{return null}};
+const T=['Avance','Muestreo','Acceso','Maquinaria','Incidencia','Seguridad','Visita','Acuerdo'],TX=['tipo','punto','texto','avance','horas','personal','equipo','clima','pend','pendResp','pendFecha','fecha','hora'];
+let tm;const say=m=>{$('msg').textContent=m;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,5000)};
+const open=new Promise((ok,no)=>{const r=indexedDB.open('bitacora-campo',1);r.onupgradeneeded=()=>r.result.createObjectStore('r',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(m,f)=>open.then(d=>new Promise((ok,no)=>{const t=d.transaction('r',m),q=f(t.objectStore('r'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)}));
+let P=L('proj'),R=[],cur=null,wid=null,lk;
+const pk=i=>P?.puntos?.find(p=>p.id===i)?.clave||'';
+async function load(){R=(await tx('readonly',s=>s.getAll())).filter(r=>r.id!=='borrador').sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)||b.creado-a.creado);draw()}
+function draw(){$('pn').textContent=P?.nombre||'Sin proyecto';$('pi').textContent=P?`${P.puntos.length} puntos cargados. Actualízalo cuando haya puntos nuevos.`:'En la Bitácora geotécnica toca Preparar para campo y abre aquí ese archivo. También puedes registrar sin él.';
+ const n=R.filter(r=>!r.env).length;$('ct').textContent=R.length?`${n} por enviar de ${R.length}`:'';$('send').disabled=!n;$('again').hidden=!R.length;$('clr').hidden=!R.some(r=>r.env);
+ $('ls').innerHTML=R.map(r=>`<div class="r"><div><b>${esc(r.tipo)}${pk(r.punto)?', '+esc(pk(r.punto)):''}</b> <small class="mut">${esc(r.fecha)} ${esc(r.hora)}</small><p>${esc(r.texto.slice(0,140))}</p><small class="mut">${r.env?'Enviado':'Por enviar'}${r.fotos.length?`, ${r.fotos.length} ${r.fotos.length===1?'foto':'fotos'}`:''}${r.lat!=null?', con GPS':''}</small></div><button data-e="${esc(r.id)}">Abrir</button></div>`).join('')||'<p class="mut" style="padding:14px 0">Todavía no hay registros en este teléfono.</p>'}
+const net=()=>$('net').textContent=navigator.onLine?'':'· sin internet, todo se guarda aquí';addEventListener('online',net);addEventListener('offline',net);net();
+async function edit(r){const d=r?null:await tx('readonly',s=>s.get('borrador'));cur=r?JSON.parse(JSON.stringify(r)):d?{...d,id:null}:{id:null,tipo:T[0],fotos:[]};$('tipo').innerHTML=T.map(t=>`<option>${t}</option>`).join('');$('punto').innerHTML='<option value="">General</option>'+(P?.puntos||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.clave)}${p.ubic?', '+esc(p.ubic):''}</option>`).join('');
+ TX.forEach(k=>$(k).value=cur[k]??'');if($('tipo').selectedIndex<0)$('tipo').value=T[0];$('er').textContent='';$('del').hidden=!r;delete $('del').dataset.ok;$('del').textContent='Eliminar registro';thumbs();gpsT();$('home').hidden=true;$('ed').hidden=false;$('b1').textContent='Guardar';$('b2').hidden=false;scrollTo(0,0);if(d)say('Se recuperó lo que no habías guardado.');navigator.wakeLock?.request('screen').then(l=>lk=l,()=>{})}
+async function shut(){stop();lk?.release?.();lk=null;cur=null;await tx('readwrite',s=>s.delete('borrador'));$('ed').hidden=true;$('home').hidden=false;$('b1').textContent='Nuevo registro';$('b2').hidden=true;await load();scrollTo(0,0)}
+const grab=()=>TX.forEach(k=>cur[k]=$(k).value.trim());let dt;const draft=()=>{if(!cur||cur.id)return;clearTimeout(dt);dt=setTimeout(()=>{if(cur&&!cur.id){grab();tx('readwrite',s=>s.put({...cur,id:'borrador'})).catch(()=>{})}},300)};
+$('ed').addEventListener('input',draft);$('ed').addEventListener('submit',e=>e.preventDefault());
+function thumbs(){$('th').innerHTML=cur.fotos.map((f,i)=>`<button type="button" data-x="${i}" aria-label="Quitar foto ${i+1}"><img src="${f}" alt=""><span>×</span></button>`).join('')}
+$('th').onclick=e=>{const b=e.target.closest('[data-x]');if(b){cur.fotos.splice(+b.dataset.x,1);thumbs();draft()}};
+async function pics(e){const fs=[...e.target.files],c0=cur;e.target.value='';for(const f of fs){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);c0.fotos.push(c.toDataURL('image/jpeg',.8));if(cur===c0){thumbs();draft()}}catch{say('No se pudo leer una foto. Usa JPG o PNG.')}}}
+$('cam').onchange=pics;$('gal').onchange=pics;
+const gpsT=()=>$('gm').textContent=cur.lat!=null?`${cur.lat.toFixed(6)}, ${cur.lon.toFixed(6)} (±${Math.round(cur.prec)} m)`:'Funciona sin señal; a cielo abierto tarda menos.';
+const stop=()=>{if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}$('gps').textContent='Tomar GPS'};
+$('gps').onclick=()=>{if(wid!=null)return stop();if(!navigator.geolocation){$('gm').textContent='Este teléfono no da ubicación al navegador.';return}const c0=cur;let best=1e9;$('gps').textContent='Detener';$('gm').textContent='Buscando satélites…';wid=navigator.geolocation.watchPosition(p=>{if(cur!==c0)return stop();const c=p.coords;if(c.accuracy<best){best=c.accuracy;cur.lat=c.latitude;cur.lon=c.longitude;cur.prec=c.accuracy;cur.alt=c.altitude;gpsT();draft()}if(best<=6)stop()},e=>{stop();if(best===1e9)$('gm').textContent=e.code===1?'Activa el permiso de ubicación para esta app.':'Sin posición todavía. Sal a cielo abierto e intenta otra vez.'},{enableHighAccuracy:true,maximumAge:0,timeout:90000})};
+const num=v=>v===''?null:Number(v.replace(',','.'));
+$('b1').onclick=async()=>{if(!cur)return edit();grab();if(!cur.texto)return $('er').textContent='Escribe qué se hizo o pasó.';const a=num(cur.avance),h=num(cur.horas);if([a,h].some(x=>x!=null&&(!isFinite(x)||x<0)))return $('er').textContent='Avance y horas deben ser números.';const d=new Date();if(!cur.fecha){cur.fecha=iso(d);if(!cur.hora)cur.hora=p2(d.getHours())+':'+p2(d.getMinutes())}
+ $('b1').disabled=true;clearTimeout(dt);try{const nw=!cur.id;await tx('readwrite',s=>s.put({...cur,avance:a,horas:h,id:cur.id||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),creado:cur.creado||Date.now(),proy:cur.proy||P?.id||'',env:nw?false:cur.env,quien:cur.quien||$('who').value.trim()}));await shut();say('Guardado en este teléfono.')}catch(e){$('er').textContent='No se pudo guardar. Quizá falta espacio en el teléfono.'}$('b1').disabled=false};
+$('b2').onclick=()=>shut();$('del').onclick=async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para eliminar';return}const id=cur.id;await tx('readwrite',s=>s.delete(id));await shut();say('Eliminado.')};
+$('ls').onclick=e=>{const b=e.target.closest('[data-e]');if(b){const r=R.find(x=>x.id===b.dataset.e);if(r.env)say('Ya se envió. Los cambios que hagas aquí no llegan a la bitácora.');edit(r)}};
+$('who').value=L('who')||'';$('who').oninput=()=>L('who',$('who').value.trim());
+$('pf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=='bitacora-proyecto'||!Array.isArray(j.puntos))throw 0;P={id:String(j.id),nombre:String(j.nombre),puntos:j.puntos.map(p=>({id:String(p.id),clave:String(p.clave),ubic:String(p.ubic||'')}))};L('proj',P);draw();say('Proyecto cargado.')}catch{say('Ese archivo no es un proyecto de la bitácora.')}e.target.value=''};
+$('op').value=L('op')||'';$('op').oninput=()=>L('op',$('op').value);
+$('os').onclick=async()=>{const t=$('op').value.trim();if(!t)return $('op').focus();const text=`Opinión sobre Bitácora de campo (versión 1)${$('who').value.trim()?', de '+$('who').value.trim():''}:\n${t}`;try{if(!navigator.share)throw 0;await navigator.share({text})}catch(e){if(e?.name==='AbortError')return;try{await navigator.clipboard.writeText(text);say('Texto copiado. Pégalo en WhatsApp o correo.')}catch{say('No se pudo compartir. Copia el texto y mándalo por WhatsApp.')}}};
+async function send(all){if(!$('who').value.trim()){$('who').focus();return say('Escribe tu nombre antes de enviar.')}const S=R.filter(r=>all||!r.env);const g=[];let c=[],z=0;for(const r of S){const n=r.fotos.reduce((s,f)=>s+f.length,500);if(c.length&&(z+n>12e6||c[0].proy!==r.proy)){g.push(c);c=[];z=0}c.push(r);z+=n}if(c.length)g.push(c);
+ const d=new Date(),st=iso(d)+'-'+p2(d.getHours())+p2(d.getMinutes()),w=$('who').value.trim(),files=g.map((x,i)=>new File([JSON.stringify({app:'bitacora-campo',v:1,proyecto:x[0].proy,quien:w,registros:x.map(({env,proy,...r})=>({...r,quien:r.quien||w}))})],`campo-${w.normalize('NFD').replace(/[^A-Za-z0-9]/g,'')||'equipo'}-${st}${g.length>1?'-'+(i+1):''}.txt`,{type:'text/plain'}));
+ let ok=false;if(navigator.canShare?.({files})){try{await navigator.share({files,title:'Bitácora de campo'});ok=true}catch(e){if(e.name==='AbortError')return say('Envío cancelado. Tus registros siguen aquí.')}}
+ if(!ok){for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,500))}$('st').textContent='Se guardó en Descargas: '+files.map(f=>f.name).join(', ')+'. Mándalo desde ahí.'}
+ for(const r of S)await tx('readwrite',s=>s.put({...r,env:true}));await load();say('Archivo listo. No borres los registros hasta confirmar que se importaron.')}
+$('send').onclick=()=>send(false);$('again').onclick=()=>send(true);
+$('clr').onclick=async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Ya se importaron? Borrar';setTimeout(()=>{delete b.dataset.ok;b.textContent='Borrar enviados'},6000);return}for(const r of R.filter(r=>r.env))await tx('readwrite',s=>s.delete(r.id));load()};
+navigator.storage?.persist?.();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!L('sw')){L('sw',1);say('Lista para usarse sin internet.')}},()=>{});
+load().catch(()=>say('Este navegador no permite guardar datos. No uses modo incógnito.'));
+}
+</script></body></html>
