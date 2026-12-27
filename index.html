@@ -243,6 +243,11 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tExt" checked>Muros exteriores</label>
       <label class="tog"><input type="checkbox" id="tAxes">Ejes</label>
     </div>
+    <div class="sub">Escalera de acceso</div>
+    <div class="grid seg">
+      <button id="bEscC" aria-pressed="true" title="Como está construida: escalones 15 a 18 rectos, hasta el lindero">Cuadrada (actual)</button>
+      <button id="bEscR" aria-pressed="false" title="Como en el plano: vuelta con muro curvo, opción a futuro">Redonda (plano)</button>
+    </div>
     <div class="slider"><label for="sTerrain">Opacidad terreno</label><input type="range" id="sTerrain" min="0" max="100" value="78"><output id="oTerrain">78%</output></div>
   </section>
 
@@ -725,6 +730,7 @@ mb(3.08,5.85,17.60,18.22,0,2.30); mb(3.08,5.85,10.70,11.25,0,2.30);
 // Medido en obra: el primer peralte es de 10 cm y todos los demás de 15 (huella 2 a −0.25, 15 a −2.20, 24 a −3.55). Falta medir el piso al pie de la escalera: el patio (−3.80) se midió junto al portón.
 const ESC={t:(1.24+5.70)/14, y0:1.24, z:k=>k<=0 ? 0 : -0.10-0.15*(k-1)};
 const escZ=y=>ESC.z(Math.min(Math.max(Math.ceil((ESC.y0-y)/ESC.t-1e-6),1),14));   // huella del tramo este en y
+const escC=new THREE.Group(), escR=new THREE.Group(); gm.add(escC); gm.add(escR);   // cuadrada (actual) y redonda (plano)
 (function(){
   const {t,y0}=ESC, F=-4.3;
   for(let k=1;k<=14;k++){
@@ -735,16 +741,20 @@ const escZ=y=>ESC.z(Math.min(Math.max(Math.ceil((ESC.y0-y)/ESC.t-1e-6),1),14)); 
     const pa=Math.max(ya,-5.70), pb=Math.min(yb,-0.11);
     if(pb>pa) box(gm,7.11,7.41,pa,pb,z-0.30,z+0.27,M.wall);      // murete central entre los dos tramos
   }
+  // Vuelta actual (cuadrada): escalones 15 a 18 rectos, con el canto sur sobre el lindero (y = −6.95) y sin muro curvo.
+  // Anchos provisionales, faltan medirlos: 15 = 1.65, 16 y 17 = 0.30, 18 = ancho del tramo oeste.
+  [[15,7.71,9.36],[16,7.41,7.71],[17,7.11,7.41],[18,5.90,7.11]].forEach(([k,a,b])=>{ const z=ESC.z(k); box(escC,a,b,-6.95,-5.70,F,z,M.step); stepNum(k,(a+b)/2,-6.33,z+0.012,escC); });
+  // Vuelta redonda del plano (opción a futuro): va en el grupo escR
   // abanico: arcos del muro curvo (este: centro 7.25,−4.80; oeste: centro 7.25,−5.71)
   const arc=(cx,cy,R,a0,a1,n=8)=>{ const p=[]; for(let i=0;i<=n;i++){ const a=(a0+(a1-a0)*i/n)*Math.PI/180; p.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]); } return p; };
   const E=(R,a0,a1)=>arc(7.25,-4.80,R,a0,a1), O=(R,a0,a1)=>arc(7.25,-5.71,R,a0,a1);
   const C=[7.11,-5.70], aE=-25.4, aSE=-52.2, aSO=-138.4;
   const win=[[C,...E(2.12,aSE,aE)],[C,...O(1.20,-96.7,-90),...E(2.12,-90,aSE)],[C,...O(1.20,aSO,-96.7)],[C,...O(1.20,-180,aSO)]];
   const num=[[8.35,-5.98],[7.72,-6.45],[6.82,-6.45],[6.45,-5.98]];
-  win.forEach((p,i)=>{ const k=15+i, z=ESC.z(k); slabP(gm,p,z,z-F,M.step); stepNum(k,num[i][0],num[i][1],z+0.012,gm); });
+  win.forEach((p,i)=>{ const k=15+i, z=ESC.z(k); slabP(escR,p,z,z-F,M.step); stepNum(k,num[i][0],num[i][1],z+0.012,escR); });
   // muro curvo de 0.30, escalonado con las huellas (+0.15)
-  const muro=(pin,pout,k)=>slabP(gm,[...pin,...pout.reverse()],ESC.z(k)+0.15,ESC.z(k)+0.15-F,M.wall);
-  box(gm,9.37,9.67,-4.80,-4.21,F,ESC.z(11)+0.15,M.wall);
+  const muro=(pin,pout,k)=>slabP(escR,[...pin,...pout.reverse()],ESC.z(k)+0.15,ESC.z(k)+0.15-F,M.wall);
+  box(escR,9.37,9.67,-4.80,-4.21,F,ESC.z(11)+0.15,M.wall);
   muro(E(2.12,-10.9,0),E(2.42,-10.9,0),13); muro(E(2.12,aE,-10.9),E(2.42,aE,-10.9),14);
   muro(E(2.12,aSE,aE),E(2.42,aSE,aE),15); muro(E(2.12,-90,aSE),E(2.42,-90,aSE),16);
   muro(O(1.20,aSO,-90),O(1.50,aSO,-90),17); muro(O(1.20,-180,aSO),O(1.50,-180,aSO),18);
@@ -962,7 +972,7 @@ car(1.9,-3.7,-3.6); car(4.2,-3.7,-3.6);
 // Lo demás es aproximado: forma de la foto satelital (±1 m) y pendientes de las curvas de nivel del plano 02 (cada 0.20 m), bajadas para pasar por el −1.70.
 const LIN=-6.95, YREG=LIN-5.90;
 const interp=(P,x)=>{ if(x<=P[0][0]) return P[0][1]; for(let i=1;i<P.length;i++) if(x<=P[i][0]){ const a=P[i-1],b=P[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); } return P[P.length-1][1]; };
-const LINZ=[[-12,-4.90],[0,-3.95],[5.9,-3.80],[7.21,-3.35],[9.5,-2.57],[16.2,-1.70],[17.42,-1.48],[24,-0.45],[28,-0.35]];
+const LINZ=[[-12,-4.90],[0,-3.95],[5.9,-3.80],[7.21,-3.35],[9.36,-2.50],[16.36,-1.70],[17.42,-1.50],[24,-0.45],[28,-0.35]];
 const FIRZ=[[-12,-5.05],[5.87,-3.698],[7.21,-3.60],[11.3,-3.15],[13.62,-2.78],[16.2,-2.41],[20,-1.80],[28,-0.90]];
 const calleZ=(x,y)=>{ const a=interp(LINZ,x), b=interp(FIRZ,x); return y>=YREG ? b+(a-b)*(y-YREG)/(LIN-YREG) : b+0.02*(y-YREG); };
 function baseZ(x,y){
@@ -1152,12 +1162,13 @@ G.equip.visible=false;
 // Modificaciones al plano: marcador con flecha cuya punta toca el elemento. Tamaño fijo en pantalla y siempre visible, también en planta.
 // si(): con qué opciones de cochera aplica cada una.
 const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()=>kMuro==='w'],['P13 30 cm',13.3,0,2.3,()=>kMuro==='w'],
- ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p']];
+ ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p'],
+ ['Escalera cuadrada',7.4,-6.33,ESC.z(17),()=>kEsc==='c']];
 // Niveles medidos en obra que no coinciden con la planta (azul): no son cambios de diseño, son correcciones al plano
 const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
  ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB],
- ['Escalón 15','−2.20 · antes −2.28',8.35,-5.98,ESC.z(15)],['Lindero este','−1.70 · curvas −1.05',16.2,LIN,-1.70],
- ['Registro de la calle','−3.60 · no está en el plano',AXX.H,YREG,-3.60,100],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72],['Tierra, escalón 15','−2.50 · 30 cm abajo',9.55,-6.2,-2.50,110]];
+ ['Escalón 15','−2.20 · antes −2.28',8.6,-6.33,ESC.z(15)],['Lindero este','−1.70 · curvas −1.05',16.36,LIN,-1.70],
+ ['Registro de la calle','−3.60 · no está en el plano',AXX.H,YREG,-3.60,100],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72],['Tierra, escalón 15','−2.50 · 30 cm abajo',9.42,LIN,-2.50,110]];
 // marcador: letrero de una o dos líneas con flecha; la punta queda en el punto
 function marcador(grp,lin,x,y,z,color,si,ext=0){   // ext: flecha más larga, para que no se encimen dos letreros vecinos
   const c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif', b=lin.length*40+12;
@@ -1200,7 +1211,9 @@ G.equip.children.filter(s=>s.position.x>10.02 && s.position.z<-7.5 && s.position
 // topes bajos detrás de las llantas traseras (3 cm sobre el tramo de 1 %)
 const topesP=autos.map((a,i)=>{ const g=new THREE.Group(), y=[2.70,2.63][i]; cochP.add(g); [-0.88,0.88].forEach(s=>box(g,s-0.17,s+0.17,y-0.05,y+0.05,-0.06,pisoP(2.8)+0.03,M.tope=M.tope||mk(0xe0b13a))); return g; });
 const tagP2=G.openLabels.children.find(s=>Math.abs(s.position.x-10.02)<0.05 && Math.abs(s.position.z+7.095)<0.05);
-let kPiso='p', kMuro='w';
+let kPiso='p', kMuro='w', kEsc='c';
+function setEscalera(k){ kEsc=k; escC.visible=k==='c'; escR.visible=k==='r'; $('bEscC').setAttribute('aria-pressed',String(k==='c')); $('bEscR').setAttribute('aria-pressed',String(k==='r')); applyVis(); }
+$('bEscC').onclick=()=>setEscalera('c'); $('bEscR').onclick=()=>setEscalera('r');
 function setCochera(piso=kPiso,muro=kMuro){
   kPiso=piso; kMuro=muro;
   const o=piso==='o', p=piso==='p', s=piso==='s', w=muro==='w'?1:0;
@@ -1219,7 +1232,7 @@ function setCochera(piso=kPiso,muro=kMuro){
 }
 $('bCochO').onclick=()=>setCochera('o'); $('bCochP').onclick=()=>setCochera('p'); $('bCochS').onclick=()=>setCochera('s');
 $('bMurA').onclick=()=>setCochera(kPiso,'a'); $('bMurB').onclick=()=>setCochera(kPiso,'w');
-setCochera();
+setCochera(); setEscalera('c');
 $('tAxes').onchange = e=>G.axes.visible=e.target.checked;
 $('sTerrain').oninput = e=>{ const v=+e.target.value; M.terrain.opacity=v/100; M.terrain.transparent=v<100; $('oTerrain').textContent=v+'%'; };
 function cutUpdate(){ const on=$('tCut').checked, v=+$('sCut').value; clip.constant = on ? v : 60; $('oCut').textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' m'; }
