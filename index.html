@@ -1048,8 +1048,8 @@ function terrainZ0(x,y){
   walkables.push(addMesh(gt,geo,M.firme=mk(0x8f908c),false));
   const disco=(r,z0,z1,m)=>{ const d=addMesh(gt,new THREE.CylinderGeometry(r,r,z1-z0,40),m); d.position.copy(V(AXX.H,YREG,(z0+z1)/2)); return d; };
   walkables.push(disco(0.60,-4.0,-3.61,M.conc)); disco(0.35,-3.9,-3.60,M.steel);   // guarda de 1.20 y tapa de 0.70, a −3.60
-  // registro de drenaje de la casa: 1.00 × 1.00 (aprox.); arista norte sobre el lindero y esquina noroeste a 2.70 m de la varilla oeste (x = −4.00). Nivel provisional: a ras de la tierra, falta medirlo.
-  { const x0=-4.00+2.70, x1=x0+1, y0=LIN-1, y1=LIN, z=Math.max(calleZ(x0,y0),calleZ(x1,y0),calleZ(x0,y1),calleZ(x1,y1))+0.03;
+  // registro de drenaje de la casa: 1.00 × 1.00 (aprox.); arista norte sobre el lindero y esquina noroeste a 11.59 m al oeste del eje J, medido en sitio. De ahí a la varilla oeste hay 2.70 m: la varilla real quedaría en x = −5.00 y el plano la pone en −4.00; no se mueve hasta consultarlo. Nivel provisional: a ras de la tierra, falta medirlo.
+  { const x0=AXX.J-11.59, x1=x0+1, y0=LIN-1, y1=LIN, z=Math.max(calleZ(x0,y0),calleZ(x1,y0),calleZ(x0,y1),calleZ(x1,y1))+0.03;
     walkables.push(box(gt,x0,x1,y0,y1,z-0.6,z,M.conc)); box(gt,x0+0.12,x1-0.12,y0+0.12,y1-0.12,z,z+0.012,M.steel); }
   // barda del vecino (altura supuesta, 1.60) y sus dos autos, uno al lado del otro al final de la calle
   const B=[[-4.2,-16.8],[2,-17.45],[8,-18.05],[14.4,-18.25],[21,-18.0]];
@@ -1154,7 +1154,7 @@ function tagSprite(text,x,y,z,dark,grp){
  ['Escritorio oficina',8.70,17.60,1.15],['Barra de usos múltiples',8.60,5.26,1.2],['Barra de usos múltiples con ruedas (2 módulos)',15.1,7.9,0.95],['Lavado de calzado',10.62,7.90,0.55],['Mud',12.12,7.90,0.95],
  ['Regadera Recámara 04',0.66,19.15,-1.9],['Sanitario Recámara 04',1.92,18.90,-2.1],['Lavabo Recámara 04',0.37,20.52,-1.7],
  ['Boiler 1',0.45,17.90,-1.0],['Salida W.C. existente',0.50,17.85,-3.2],
- ['Registro de drenaje de la calle · tapa 0.70, guarda 1.20',7.21,-12.85,-3.0],['Registro de drenaje de la casa · 1.00 × 1.00, nivel por medir',-0.80,-7.45,-3.4],['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-1.0],['Cisterna 2 · 5,000 L',11.29,9.69,-1.0],['Tanque de gas LP · 480 L',7.76,-1.5,-2.45],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
+ ['Registro de drenaje de la calle · tapa 0.70, guarda 1.20',7.21,-12.85,-3.0],['Registro de drenaje de la casa · 1.00 × 1.00, nivel por medir',-1.80,-7.45,-3.4],['Bomba',9.27,11.37,-2.05],['Hidroneumático',10.25,11.45,-1.15],['Drenaje de piso',10.20,12.90,-2.3],['Cisterna 1 · 5,000 L',8.50,9.69,-1.0],['Cisterna 2 · 5,000 L',11.29,9.69,-1.0],['Tanque de gas LP · 480 L',7.76,-1.5,-2.45],['Campana',2.00,9.97,2.05]].forEach(([t,x,y,z])=>tagSprite(t,x,y,z,true,G.equip));
 tagSprite('Rejilla de drenaje',13.95,6.23,0.0,true,G.equip);
 const tagRejilla=G.equip.children[G.equip.children.length-1];
 G.equip.visible=false;
@@ -1168,7 +1168,7 @@ const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()
 const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
  ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB],
  ['Escalón 15','−2.20 · antes −2.28',8.6,-6.33,ESC.z(15)],['Lindero este','−1.70 · curvas −1.05',16.36,LIN,-1.70],
- ['Registro de la calle','−3.60 · no está en el plano',AXX.H,YREG,-3.60,100],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72],['Tierra, escalón 15','−2.50 · 30 cm abajo',9.42,LIN,-2.50,110]];
+ ['Registro de la calle','−3.60 · no está en el plano',AXX.H,YREG,-3.60,100],['Calle sur','−3.72 · 7 m del lindero',5.87,LIN-7,-3.72],['Tierra, escalón 15','−2.50 · 30 cm abajo',9.42,LIN,-2.50,165],['Registro de la casa','a 11.59 m del eje J',-1.80,LIN-0.5,calleZ(-1.80,LIN-0.5)]];
 // marcador: letrero de una o dos líneas con flecha; la punta queda en el punto
 function marcador(grp,lin,x,y,z,color,si,ext=0){   // ext: flecha más larga, para que no se encimen dos letreros vecinos
   const c=document.createElement('canvas'), g=c.getContext('2d'), F='700 34px Inter, Arial, sans-serif', b=lin.length*40+12;
