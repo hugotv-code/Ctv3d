@@ -270,9 +270,12 @@ h1{font-size:1.1rem}
       <button id="bRamP" aria-pressed="false" title="Del plano: −1.50 en el lindero, 18 %">Del plano</button>
     </div>
     <div class="grid seg">
-      <button id="bTr1" aria-pressed="false" title="Firme prolongado, entrada al centro: 16.5 %">Trazo 1 · centro</button>
-      <button id="bTr2" aria-pressed="false" title="Firme prolongado, entrada por el este: 14.7 %">2 · este</button>
-      <button id="bTr3" aria-pressed="false" title="Entrada por el este y cochera completa a 1 %: 17.4 %">3 · este, a nivel</button>
+      <button id="bTr1" aria-pressed="false" title="Firme prolongado, entrada al centro: 16.6 %">Trazo 1 · centro</button>
+      <button id="bTr2" aria-pressed="false" title="Firme prolongado, entrada por el este: 15.7 %">2 · este</button>
+      <button id="bTr3" aria-pressed="false" title="Entrada por el este y cochera completa a 1 %: 18.5 %">3 · este, a nivel</button>
+    </div>
+    <div class="grid seg">
+      <button id="bTr4" aria-pressed="false" title="Desde el eje F por el norte del registro; cruza el lindero entre M y N y adentro el firme va de N a casi J: 19 %">Trazo 4 · norte del registro</button>
     </div>
     <div class="grid"><label class="tog"><input type="checkbox" id="tAutos">Abrir puertas de los autos</label></div>
   </section>
@@ -991,7 +994,8 @@ const MED=[[-24,[[0,-5.75],[-2.3,-5.85],[-4.8,-6.0],[-12.5,-6.4]]],            /
  [-9.29,[[0,-4.16],[-2,-4.42],[-4,-4.63],[-6,-4.89],[-8,-5.15],[-12.5,-5.38]]],   // eje A
  [-3.35,[[0,-3.76],[-2,-3.72],[-4,-3.72],[-6,-3.76],[-8,-3.89],[-12.5,-3.98]]],   // eje F; al sur (i)
  [-2.08,[[0,-3.19],[-2,-3.25],[-4,-3.43],[-6,-3.51],[-8,-3.62],[-8.5,-3.74],[-11,-3.68],[-12.5,-3.68]]],   // eje H
- [0,[[6.95,-0.90],[4,-1.60],[2,-2.15],[0,-2.49],[-2,-2.86],[-4,-3.04],[-6,-3.18],[-8,-3.29],[-12.5,-3.35]]],   // eje J; solo el lindero medido
+ [-0.4,[[6.95,-1.34],[4,-1.90],[2,-2.35],[0,-2.62],[-2,-2.93],[-4,-3.11],[-6,-3.24],[-8,-3.42],[-10,-3.58],[-10.95,-3.53],[-12.5,-3.53]]],   // extremo este del firme: medido a 10.00 y 10.95
+ [0,[[6.95,-0.90],[4,-1.60],[2,-2.15],[0,-2.49],[-2,-2.86],[-4,-3.04],[-6,-3.18],[-8,-3.31],[-10,-3.45],[-12.5,-3.43]]],   // eje J; solo el lindero medido
  [0.73,[[6.95,-0.76],[4,-1.39],[2,-1.95],[0,-2.29],[-2,-2.72],[-4,-2.90],[-6,-3.06],[-8,-3.17],[-12.5,-3.23]]],   // eje K
  [3.33,[[6.95,-0.72],[4,-1.22],[2,-1.67],[0,-2.05],[-2,-2.28],[-4,-2.46],[-6,-2.63],[-8,-2.75],[-12.5,-2.64]]],   // eje M; solo el lindero medido
  [4.6,[[6.95,-0.70],[4,-1.14],[2,-1.53],[0,-1.82],[-2,-2.07],[-4,-2.25],[-6,-2.42],[-8,-2.55],[-12.5,-2.35]]],    // corte C
@@ -1034,6 +1038,15 @@ Object.values(TRAZOS).forEach(t=>{ const Rg=6, P=[], xa=t.xf-Rg, N=36; t.yr=t.y0
   t.en=(x,y)=>{ if(y>0.01 || y<t.y0-4 || x<xa-3 || x>19) return null;
     if(y>=t.yr){ const w=interpY(t.W,y), e=interpY(t.E,y); return [t.f(t.L+y),Math.max(w-x,x-e,0)]; }
     let b=null,bd=1e9; P.forEach(c=>{ const d=Math.hypot(c[0]-x,c[1]-y); if(d<bd){ bd=d; b=c; } }); return [t.f(b[4]),Math.max(bd-1.75,0)]; }; });
+// Trazo 4 (idea del 28 dic): sale del eje F, pasa al norte del registro de la calle, gira al norte y cruza el lindero entre M y N. Adentro, un firme ancho de N a casi J.
+// Franja de 3.50 m: q = avance sobre el eje, v = distancia al eje (izquierda +). Firme interior: del nivel de la franja en el lindero al umbral parejo en P13.
+TRAZOS[4]=(()=>{ const x0=AXX.F, y0=-10.35, Rg=6, xa=9.45, yc=y0+Rg, xW=9.45, xE=AXX.N, zT=-0.385, L1=xa-x0, L=L1+Rg*Math.PI/2-yc, z0=calleZ(x0,y0)+0.05, m=(zT-z0)/L, f=q=>z0+m*q;
+  const qL=v=>L1+Rg*Math.acos((yc-LIN)/(Rg-v)), p=(q,v)=>{ if(q<L1) return [x0+q,y0+v,f(q)]; const a=(q-L1)/Rg; return [xa+(Rg-v)*Math.sin(a),yc-(Rg-v)*Math.cos(a),f(q)]; };
+  const xl=p(qL(1.75),1.75)[0], zl=x=>x<xl ? zl(xl)-0.06*(xl-x) : f(L1+Rg*Math.atan2(x-xa,yc-LIN)), zi=(x,y)=>{ const h=zl(Math.min(Math.max(x,xW),xE)); return h+(zT-h)*Math.min(Math.max((y-LIN)/-LIN,0),1); };
+  const en=(x,y)=>{ if(y>0.01) return null; const di=Math.hypot(Math.max(xW-x,x-xE,0),Math.max(LIN-y,0)), a=[zi(x,y),di]; if(y>=LIN) return a;
+    let q,o; if(x<xa){ q=x-x0; o=Math.abs(y-y0); }else{ q=L1+Rg*Math.atan2(x-xa,yc-y); o=Math.abs(Math.hypot(x-xa,yc-y)-Rg); }
+    const b=[f(Math.max(q,0)),Math.hypot(Math.max(o-1.75,0),Math.max(-q,0))]; return b[1]<=a[1] ? b : a; };
+  return {n:'Norte del registro',norte:true,x0,y0,xf:15.45,L,L1,m,z0,zT,f,p,qL,xl,zl,zi,en,xW,xE}; })();
 // act = true: tierra como está hoy; false: con la rampa del plano
 function terrainZ(x,y,act=false,tz=null){
   if(tz){ const z=terrainZ(x,y,true), d=tz.en(x,y); return d && d[1]<1.5 ? Math.min(z,d[0]-0.08+Math.max(d[1]-0.15,0)*0.8) : z; }   // corte con talud donde la tierra estorba
@@ -1061,7 +1074,7 @@ function terrainZ0(x,y){
   else z=baseZ(x,y);
   return Math.min(z,-0.3);
 }
-const tAct=new THREE.Group(), tPlan=new THREE.Group(), gTr={1:new THREE.Group(),2:new THREE.Group(),3:new THREE.Group()}; G.terrain.add(tAct); G.terrain.add(tPlan); Object.values(gTr).forEach(g=>G.terrain.add(g));   // tierra actual / rampa del plano
+const tAct=new THREE.Group(), tPlan=new THREE.Group(), gTr={1:new THREE.Group(),2:new THREE.Group(),3:new THREE.Group(),4:new THREE.Group()}; G.terrain.add(tAct); G.terrain.add(tPlan); Object.values(gTr).forEach(g=>G.terrain.add(g));   // tierra actual / rampa del plano
 (function(){
   const x0=-12,x1=28,y0=-21,y1=36; let nx=80,ny=114;
   const idx=[];
@@ -1072,7 +1085,7 @@ const tAct=new THREE.Group(), tPlan=new THREE.Group(), gTr={1:new THREE.Group(),
     const cx=(xs[i]+xs[i+1])/2, cy=(ys[j]+ys[j+1])/2; if(huecos.some(r=>cx>r[0]&&cx<r[1]&&cy>r[2]&&cy<r[3])) continue;
     const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1; idx.push(a,c,b,b,c,d);
   }
-  [[tAct,true],[tPlan,false],[gTr[1],true,TRAZOS[1]],[gTr[2],true,TRAZOS[2]],[gTr[3],true,TRAZOS[3]]].forEach(([grp,act,tz])=>{ const pos=[];
+  [[tAct,true],[tPlan,false],[gTr[1],true,TRAZOS[1]],[gTr[2],true,TRAZOS[2]],[gTr[3],true,TRAZOS[3]],[gTr[4],true,TRAZOS[4]]].forEach(([grp,act,tz])=>{ const pos=[];
     for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++) pos.push(xs[i],terrainZ(xs[i],ys[j],act,tz),-ys[j]);
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setIndex(idx); geo.computeVertexNormals();
     const m=new THREE.Mesh(geo,M.terrain); m.receiveShadow=true; grp.add(m); walkables.push(m); grp.add(new THREE.Mesh(geo,M.wire)); });
@@ -1108,11 +1121,15 @@ const tAct=new THREE.Group(), tPlan=new THREE.Group(), gTr={1:new THREE.Group(),
 const rampO=new THREE.Group(), rampP=new THREE.Group(), rampS=new THREE.Group(); G.terrain.add(rampO); G.terrain.add(rampP); G.terrain.add(rampS);
 M.trazo=mk(0x84857f); M.contM=mk(0xd0186b,{roughness:.6});
 Object.entries(TRAZOS).forEach(([k,t])=>{ const g=gTr[k], filas=[];
-  t.arco.forEach(c=>{ const w=Math.min(1.25+c[4]*0.25,1.75), z=t.f(c[4]); filas.push([[c[0]-c[2]*w,c[1]+c[3]*w,z],[c[0]+c[2]*w,c[1]-c[3]*w,z]]); });
-  for(let i=1;i<=40;i++){ const y=t.yr*(1-i/40); filas.push([[interpY(t.W,y),y,t.f(t.L+y)],[interpY(t.E,y),y,t.f(t.L+y)]]); }
+  if(!t.norte) t.arco.forEach(c=>{ const w=Math.min(1.25+c[4]*0.25,1.75), z=t.f(c[4]); filas.push([[c[0]-c[2]*w,c[1]+c[3]*w,z],[c[0]+c[2]*w,c[1]-c[3]*w,z]]); });
+  if(!t.norte) for(let i=1;i<=40;i++){ const y=t.yr*(1-i/40); filas.push([[interpY(t.W,y),y,t.f(t.L+y)],[interpY(t.E,y),y,t.f(t.L+y)]]); }
   const malla=(tri,mat)=>{ const pos=[]; tri.forEach(q=>{ const v=V(...q); pos.push(v.x,v.y,v.z); }); const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals(); return addMesh(g,geo,mat,false); };
   const top=[], can=[], mur=[]; const lado=(a,b)=>{ const ga=calleZ(a[0],a[1]), gb=calleZ(b[0],b[1]), h=Math.max(a[2]-ga,b[2]-gb), ba=[a[0],a[1],Math.min(ga,a[2]-0.15)-0.1], bb=[b[0],b[1],Math.min(gb,b[2]-0.15)-0.1]; (h>0.4 ? mur : can).push(a,b,bb,a,bb,ba); };
   for(let i=1;i<filas.length;i++){ const [a,b]=filas[i-1],[c,d]=filas[i]; for(let j=0;j<4;j++){ const p=(u,v,q)=>u.map((n,m)=>n+(v[m]-n)*q), p0=p(a,b,j/4),p1=p(a,b,(j+1)/4),q0=p(c,d,j/4),q1=p(c,d,(j+1)/4); top.push(p0,p1,q1,p0,q1,q0); } lado(a,c); lado(d,b); }
+  if(t.norte){ const n=40, cuad=(P,nu,nv)=>{ for(let i=0;i<nu;i++) for(let j=0;j<nv;j++){ const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1); top.push(a,b,c,a,c,d); } };
+    const fr=(i,j)=>{ const v=-1.75+3.5*j/8; return t.p(t.qL(v)*i/n,v); }, xi=i=>t.xW+(t.xE-t.xW)*i/24, ap=(i,j)=>{ const x=xi(i), y=LIN*(1-j/10); return [x,y,t.zi(x,y)]; };
+    cuad(fr,n,8); cuad(ap,24,10); for(let i=0;i<n;i++){ lado(fr(i+1,8),fr(i,8)); lado(fr(i,0),fr(i+1,0)); } lado(fr(0,8),fr(0,0));
+    for(let j=0;j<10;j++){ lado(ap(0,j+1),ap(0,j)); lado(ap(24,j),ap(24,j+1)); } for(let i=0;i<24;i++) if(xi(i+1)<t.xl+0.2) lado(ap(i,0),ap(i+1,0)); }
   walkables.push(malla(top,M.trazo)); malla(can,M.conc); if(mur.length) malla(mur,M.contM);   // magenta: orilla con más de 40 cm de relleno, necesita muro de contención
 });
 // cochera a nivel (trazo 3): el primer tramo, de P13 a y = 2.8, también a 1 %
@@ -1145,12 +1162,12 @@ function label(text,x,y,z){
 
 // Niveles (NPT) y pendientes escritos en el piso. La flecha apunta cuesta abajo; m = pendiente dz/dy del piso
 const npts=[], AZUL='#1257d6';   // azul = nivel medido en obra, distinto al de la planta
-function pisoTxt(text,x,y,z,grp,w=1.2,m=0,col='#1d1d1b'){
+function pisoTxt(text,x,y,z,grp,w=1.2,m=0,col='#1d1d1b',mx=0){   // m = dz/dy, mx = dz/dx
   const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d');
   let f=96; do{ g.font='700 '+f+'px Inter, Arial, sans-serif'; f-=4; }while(f>30 && g.measureText(text).width>480);
   g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=16; g.strokeStyle='rgba(255,255,255,.95)'; g.strokeText(text,256,68); g.fillStyle=col; g.fillText(text,256,68);
   const t=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(c),{anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy())}),transparent:true,clippingPlanes:[clip],depthWrite:false}));
-  t.rotation.x=-Math.PI/2+Math.atan(m); t.position.copy(V(x,y,z+0.015)); t.renderOrder=5; t.userData.t=text; grp.add(t); npts.push(t);
+  if(mx){ const X=new THREE.Vector3(1,mx,0).normalize(), N=new THREE.Vector3(-mx,1,m).normalize(); t.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,N.clone().cross(X),N)); } else t.rotation.x=-Math.PI/2+Math.atan(m); t.position.copy(V(x,y,z+0.015)); t.renderOrder=5; t.userData.t=text; grp.add(t); npts.push(t);
 }
 [['NPT +0.06',2.7,4.05,1.4],['NPT +0.06',4.7,5.4,1.4],['NPT +0.06',5.0,8.0,1.4],['NPT +0.06',6.58,13.0,1.0],['NPT +0.06',1.9,22.3,1.4],['NPT +0.06',1.88,19.55,0.8],['NPT +0.06',4.7,19.85,1.2],
  ['NPT +0.06',7.98,20.0,1.0],['NPT +0.06',7.98,18.9,0.9],['NPT +0.06',3.0,15.4,1.4],['NPT +0.06',1.5,17.15,0.9],['NPT +0.06',3.4,13.5,1.4],['NPT +0.06',1.5,11.7,0.9],
@@ -1168,16 +1185,23 @@ pisoTxt('NPT +0.035',15.0,8.75,terZ(8.75),terP,1.3,-0.01); pisoTxt('1 % ↑',15.
 pisoTxt('NPT +0.06',XT,7.05,0.06,cochO,1.1); pisoTxt('NPT −0.25',XT,4.0,-0.25,cochO,0.68); pisoTxt('9 % ↓',XT,0.75,-0.3175,rampO,0.9,0.09); pisoTxt('NPT 0.00',15.0,11.6,0,terO,1.3);
 pisoTxt('NPT +0.06',XT,7.05,0.06,cochS,1.1); pisoTxt('NPT −0.25',XT,5.7,pisoS(5.7),cochS,0.68,pendS); pisoTxt('1 % ↑',XT,4.0,pisoS(4.0),cochS,0.68,pendS); pisoTxt('NPT −0.20',XT,2.3,pisoS(2.3),cochS,0.68,pendS);
 pisoTxt('7 % ↓',XT,1.5,-0.235,rampS,0.9,0.07); pisoTxt('11.5 % ↓',XT,0.5,-0.3275,rampS,0.9,0.115);
-Object.entries(TRAZOS).forEach(([k,t])=>{ const g=gTr[k];
+Object.entries(TRAZOS).forEach(([k,t])=>{ const g=gTr[k]; if(t.norte) return;
   const pc=v=>String(Math.round(v*1000)/10)+' %', yt=[-1.0,-4.6,-6.95,-9.3];
   pisoTxt(t.plana ? '9 % ↓' : pc(t.m)+' ↓',t.xf,yt[0],t.f(t.L+yt[0])+0.02,g,1.1,t.plana ? 0.09 : t.m); pisoTxt(pc(t.m)+' ↓',t.xf,yt[1],t.f(t.L+yt[1])+0.02,g,1.5,t.m);
   pisoTxt('NPT '+(t.f(t.L+LIN)<0 ? '−' : '+')+Math.abs(t.f(t.L+LIN)).toFixed(2),t.xf,yt[2],t.f(t.L+LIN)+0.02,g,1.4,t.m); pisoTxt(pc(t.m)+' ↓',t.xf,yt[3],t.f(t.L+yt[3])+0.02,g,1.5,t.m); });
+{ const t=TRAZOS[4], g=gTr[4], pc=v=>Math.round(v*100)+' %', nv=v=>'NPT −'+Math.abs(v).toFixed(2), s=(q,v=0)=>t.p(q,v), a=s(0.75), b=s(2.6), c=s(5.6);
+  pisoTxt(nv(t.f(0.75)),a[0],a[1]-0.8,a[2]+0.03,g,1.2,0,'#1d1d1b',t.m); pisoTxt('← '+pc(t.m),b[0],b[1]+0.5,b[2]+0.03,g,1.3,0,'#1d1d1b',t.m); pisoTxt('↙ '+pc(t.m),c[0],c[1],c[2]+0.05,g,1.2,t.m*0.35,'#1d1d1b',t.m*0.93);
+  pisoTxt('← 16 % tierra',2.9,-11.5,calleZ(2.9,-11.5)+0.08,g,1.9,0,'#1d1d1b',0.16);   // llegada al eje F, sin medir
+  [10.6,14.75,16.5].forEach(x=>{ const z=t.zl(x), k=(t.zT-z)/-LIN; pisoTxt(nv(z),x,LIN+0.35,t.zi(x,LIN+0.35)+0.05,g,1.1,k); pisoTxt(pc(k)+' ↓',x,-3.4,t.zi(x,-3.4)+0.04,g,1.2,k); }); }
+// firme existente: nivel medido en cada eje (azul) y pendiente media entre un punto y el siguiente
+[['−5.67',-9.81,-11.3,0.07],['−5.30',-5.61,-14.3,0.06],['−5.22',-0.3,-16.2,0.10],['−3.56',8.45,-17.35,0.08]].forEach(([t,x,y,m])=>pisoTxt('NPT '+t,x,y,calleZ(x,y)+0.13,G.terrain,1.3,0,AZUL,m));
+[['← 7 %',-7.7,-12.9,0.07],['← 1 %',-2.8,-15.95,0.01],['← 21 %',2.4,-16.2,0.21],['← 21 %',5.0,-16.2,0.21],['← 9 %',8.1,-16.9,0.09]].forEach(([t,x,y,m])=>pisoTxt(t,x,y,calleZ(x,y)+0.10,G.terrain,1.2,0,'#1d1d1b',m));
 pisoTxt('NPT −0.05',XT,0.45,pisoP(0.45),rampN,0.9,0.01); pisoTxt('1 % ↓',XT,1.7,pisoP(1.7),rampN,0.68,0.01);
 pisoTxt('NPT −0.385',XT,-0.35,-0.385-0.35*g18,rampX,1.4,g18); pisoTxt('18 % ↓',XT,-3.0,-0.385-3*g18,rampX,1.8,g18); pisoTxt('9 % ↓',XT,-6.2,-1.4325,rampX,1.6,0.09); pisoTxt('NPT −1.50',XT,-6.75,-1.482,rampX,0.9,0.09);
 // tierra actual: niveles medidos (azul) y pendiente media del lindero a P13
 [['K',10.35,-2.29,-0.76,'22 % ↓',0.22],['C',13.89,-1.82,-0.70,'16 % ↓',0.16],['N',16.9,-0.98,-0.52,'7 % ↓',0.07]].forEach(([k,x,a,b,t,m])=>{ const f=v=>(v<0 ? '−' : '')+Math.abs(v).toFixed(2);
-  pisoTxt(f(a),x,-6.6,calleZ(x,-6.6)+0.05,tAct,1.0,m,AZUL); pisoTxt(f(b),x,-0.35,calleZ(x,-0.35)+0.04,tAct,1.0,m,AZUL); pisoTxt(t,x,-3.6,calleZ(x,-3.6)+0.07,tAct,1.3,m); }); pisoTxt('NPT −3.51',AXX.H,YREG-1.05,calleZ(AXX.H,YREG-1.05)+0.05,G.terrain,1.3,0.05,AZUL); pisoTxt('NPT −4.53',-2.14,LIN-1.4,calleZ(-2.14,LIN-1.4)+0.07,G.terrain,1.1,0.05,AZUL);
-pisoTxt('9 % ↓',13.89,-11.0,calleZ(13.89,-11.0)+0.06,G.terrain,1.5,0.09); pisoTxt('NPT −3.74',AXX.H,-15.95,calleZ(AXX.H,-15.95)+0.09,G.terrain,1.2,0,AZUL);
+  pisoTxt(f(a),x,-6.6,calleZ(x,-6.6)+0.05,tAct,1.0,m,AZUL); pisoTxt(f(b),x,-0.35,calleZ(x,-0.35)+0.04,tAct,1.0,m,AZUL); pisoTxt(t,x,-3.6,calleZ(x,-3.6)+0.07,tAct,1.3,m); }); pisoTxt('NPT −3.51',AXX.H,YREG-1.05,calleZ(AXX.H,YREG-1.05)+0.10,G.terrain,1.3,0.05,AZUL,0.14); pisoTxt('NPT −4.53',-2.14,LIN-1.4,calleZ(-2.14,LIN-1.4)+0.07,G.terrain,1.1,0.05,AZUL);
+pisoTxt('9 % ↓',13.89,-11.0,calleZ(13.89,-11.0)+0.06,tAct,1.5,0.09); pisoTxt('NPT −3.74',AXX.H,-15.95,calleZ(AXX.H,-15.95)+0.12,G.terrain,1.2,0,AZUL,0.14);
 
 // Etiquetas de puertas y ventanas: cada vano toma el nombre y las medidas del plano de la etiqueta más cercana
 const TAGS=[["V6 MOD","fijo 1.20×0.60 + vent. 0.60×0.60",10.87,11.27],["P2","0.95×2.40",5.45,15.62],["P5","1.00×2.40",6.5,18.42],["P8","2.70×2.40",6.41,10.38],["P8","1.15×2.40",5.63,21.71],["P9","0.82×2.40",2.88,21.74],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",-1.25,7.54],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,12.78],["V5","fijo 1.00×1.00 + vent. 1.00×1.00",6.28,25.33],["V7","fijo 0.90×1.50 + vent. 0.90×1.50",9.81,19.82],["V8","fijo 0.60×1.50 + vent. 0.60×1.50",9.81,18.84],["P6","0.80×2.40",7.66,17.93],["P3","0.70×2.00",3.0,11.55],["P2","0.95×2.40",5.45,13.09],["V1","fijo 3.05×1.20 + vent. 0.92×1.20",2.17,-0.29],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,20.97],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",0,19.19],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,17.79],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,11.76],["V3","fijo 0.60×1.20 + vent. 0.60×0.60",-1.17,0.97],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,16.06],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",-1.1,22.66],["V2","fijo 1.83×1.20 + vent. 0.91×1.20",9.83,23.53],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",8.24,5.9],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.25,15.82],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,14.99],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,13.31],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",13.13,11.7],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",11.02,12.71],["V6","fijo 1.20×0.60 + vent. 0.60×0.60",9.62,12.71],["P2","0.95×2.44",9.71,6.85],["P14","3.05×2.44",15.06,8.54],["P13","6.00×2.40",13.39,-0.47],["P4","1.00×2.40 · puerta pocket",10.64,10.0],["P4","1.00×2.40 · puerta pocket",8.66,12.6],["P3","0.70×2.00",3.0,17.03],["P7","0.90×2.40",3.69,20.07],["P10","1.00×2.40",9.43,15.41],["P12","0.95×2.00",1.99,19.71],["P1","1.20×2.40",6.66,3.37],["P2 MOD","0.95×2.40 · un solo marco con la V6",10.78,11.63],["P15","2.70×2.10",10.2,14.96],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",0.34,21.89],["V9","fijo 0.95×0.56 + vent. 0.42×0.56",-1.1,19.57],["V4","fijo 1.20×1.20 + vent. 1.20×1.20",7.66,22.31],["P2","0.95×2.44",6.55,19.54],["P2","0.95×2.44",2.96,20.1]];
@@ -1232,7 +1256,8 @@ G.equip.visible=false;
 // si(): con qué opciones de cochera aplica cada una.
 const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()=>kMuro==='w'],['P13 30 cm',13.3,0,2.3,()=>kMuro==='w'],
  ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p'],
- ['Escalera cuadrada',7.4,-6.33,ESC.z(17),()=>kEsc==='c'],['Firme prolongado',13.6,-11.5,-2.0,()=>'123'.includes(kRam)],['Umbral −0.05',12.0,0,-0.05,()=>kRam==='3']];
+ ['Escalera cuadrada',7.4,-6.33,ESC.z(17),()=>kEsc==='c'],['Firme prolongado',13.6,-11.5,-2.0,()=>'123'.includes(kRam)],['Umbral −0.05',12.0,0,-0.05,()=>kRam==='3'],
+ ['Rampa por el norte',11.2,-9.6,TRAZOS[4].en(11.2,-9.6)[0],()=>kRam==='4'],['Firme de J a N',11.6,-4.6,TRAZOS[4].zi(11.6,-4.6),()=>kRam==='4']];
 // Niveles medidos en obra que no coinciden con la planta (azul): no son cambios de diseño, son correcciones al plano
 const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
  ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB],
@@ -1286,10 +1311,10 @@ function setEscalera(k){ kEsc=k; escC.visible=k==='c'; escR.visible=k==='r'; $('
 const lRam=G.labels.children.find(q=>Math.abs(q.position.x-13.6)<0.01 && Math.abs(q.position.z-3.0)<0.01);
 const lUmb=G.labels.children.find(q=>Math.abs(q.position.x-13.6)<0.01 && Math.abs(q.position.z+0.2)<0.01);
 function setRampa(k){ kRam=k; if(k==='3' && kPiso!=='p') setCochera('p'); tAct.visible=k==='a'; tPlan.visible=rampX.visible=k==='p';
-  [1,2,3].forEach(i=>{ gTr[i].visible=k===String(i); $('bTr'+i).setAttribute('aria-pressed',String(k===String(i))); });
+  [1,2,3,4].forEach(i=>{ gTr[i].visible=k===String(i); $('bTr'+i).setAttribute('aria-pressed',String(k===String(i))); });
   const n=k==='3'; rampN.visible=extN.visible=n; rampP.visible=extP.visible=kPiso==='p' && !n; if(lUmb) lUmb.userData.off=n; $('lvlUmb').textContent=n ? '−0.05 m' : '−0.385 m';
   if(lRam) lRam.userData.off=k!=='p'; $('bRamA').setAttribute('aria-pressed',String(k==='a')); $('bRamP').setAttribute('aria-pressed',String(k==='p')); applyVis(); }
-[1,2,3].forEach(i=>$('bTr'+i).onclick=()=>setRampa(String(i))); $('bRamA').onclick=()=>setRampa('a'); $('bRamP').onclick=()=>setRampa('p');
+[1,2,3,4].forEach(i=>$('bTr'+i).onclick=()=>setRampa(String(i))); $('bRamA').onclick=()=>setRampa('a'); $('bRamP').onclick=()=>setRampa('p');
 $('bEscC').onclick=()=>setEscalera('c'); $('bEscR').onclick=()=>setEscalera('r');
 function setCochera(piso=kPiso,muro=kMuro){
   kPiso=piso; kMuro=muro;
