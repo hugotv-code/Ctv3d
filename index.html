@@ -1239,7 +1239,10 @@ Object.entries(TRAZOS).forEach(([k,t])=>{ const g=gTr[k]; if(t.norte || t.superf
   pisoTxt('NPT '+(t.f(t.L+LIN)<0 ? '−' : '+')+Math.abs(t.f(t.L+LIN)).toFixed(2),t.xf,yt[2],t.f(t.L+LIN)+0.02,g,1.4,t.m); pisoTxt(pc(t.m)+' ↓',t.xf,yt[3],t.f(t.L+yt[3])+0.02,g,1.5,t.m); });
 { const t=TRAZOS[4], g=gTr[4], nv=v=>'NPT −'+Math.abs(v).toFixed(2), pc=(Math.round(t.m*1000)/10)+' %', tx=(s,q,v,w)=>{ const [x,y]=t.pt(q,v), a=t.eje(q)[2]; pisoTxt(s,x,y,t.f(q)+0.05,g,w,t.m*Math.sin(a),'#1d1d1b',t.m*Math.cos(a)); };
   tx(nv(t.f(1)),1.0,0.55,1.1); tx('← '+pc,2.6,-0.6,1.2); tx('↙ '+pc,7.3,-0.6,1.1); tx(nv(t.f(9.4)),9.4,0.55,1.1); tx(pc+' ↓',14.6,-0.65,1.1); tx(nv(t.f(12.4)),12.4,-0.65,1.1);
-  pisoTxt(nv(YR+0.05),AXX.H-0.1,YREG+0.95,t.niv(AXX.H-0.1,YREG+0.95)+0.04,g,1.0,0.04,'#1d1d1b',0.12); pisoTxt(nv(t.niv(10.4,-6.6)),10.4,-6.6,t.niv(10.4,-6.6)+0.05,g,1.0,0.25); pisoTxt('9 % ↓',13.3,-1.0,t.niv(13.3,-1.0)+0.03,g,1.1,0.09); }
+  pisoTxt(nv(YR+0.05),AXX.H-0.1,YREG+0.95,t.niv(AXX.H-0.1,YREG+0.95)+0.04,g,1.0,0.04,'#1d1d1b',0.12); pisoTxt(nv(t.niv(10.4,-6.6)),10.4,-6.6,t.niv(10.4,-6.6)+0.05,g,1.0,0.25); pisoTxt('9 % ↓',13.3,-1.0,t.niv(13.3,-1.0)+0.03,g,1.1,0.09);
+  // pendiente máxima en tres puntos pedidos por el usuario (fuera del recorrido de los autos); la flecha apunta cuesta abajo
+  t.pend=[[11.7,-3.95],[10.45,-8.9],[7.4,-10.4]].map(([x,y])=>{ const d=0.4, mx=(t.niv(x+d,y)-t.niv(x-d,y))/(2*d), my=(t.niv(x,y+d)-t.niv(x,y-d))/(2*d), k=Math.hypot(mx,my), fl='→↗↑↖←↙↓↘'[(Math.round(Math.atan2(-my,-mx)/(Math.PI/4))+8)%8];
+    pisoTxt(fl+' '+(Math.round(k*1000)/10)+' %',x,y,t.niv(x,y)+0.07,g,1.2,my,'#1d1d1b',mx); return [x,y,k,mx,my,fl,t.niv(x,y)]; }); }
 [5].forEach(k4=>{ const t=TRAZOS[k4], g=gTr[k4], pc=v=>Math.round(v*1000)/10+' %', nv=v=>'NPT −'+Math.abs(v).toFixed(2), s=(q,v=0)=>t.p(q,v), a=s(0.75), b=s(2.6), c=s(5.6), e5=k4===5;
   if(!e5){ pisoTxt(nv(t.f(0.75)),a[0],a[1]-0.8,a[2]+0.03,g,1.2,0,'#1d1d1b',t.m); pisoTxt('← '+pc(t.m),b[0],b[1]+0.5,b[2]+0.03,g,1.3,0,'#1d1d1b',t.m); }else{ const d=s(11.2); pisoTxt(pc(t.m)+' ↓',d[0],d[1],d[2]+0.04,g,1.3,t.m); }
   pisoTxt('↙ '+pc(t.m),c[0],c[1],c[2]+0.05,g,1.2,t.m*0.35,'#1d1d1b',t.m*0.93);
