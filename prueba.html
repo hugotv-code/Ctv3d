@@ -128,7 +128,7 @@ h1{font-size:1.1rem}
 .sheet .slider input[type=range]{flex:1; width:auto; max-width:none; min-width:0}
 .sub{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 #dResc{font-size:.8rem; border:1px solid var(--line); border-radius:7px; padding:6px 9px}
-#dResc summary{cursor:pointer; font-weight:600} #dResc .grid{margin:7px 0 4px}
+#dResc summary{cursor:pointer; font-weight:600} #dResc .grid{margin:7px 0 4px; grid-template-columns:1fr !important}
 #dResc table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums} #dResc th{font-weight:500; color:var(--muted); text-align:right; padding:3px 0}
 #dResc td{text-align:right; padding:2px 0; border-top:1px solid var(--line)} #dResc th:first-child, #dResc td:first-child{text-align:left} #dResc p{margin:6px 0 0; color:var(--muted)}
 .note{margin:0; font-size:.82rem; color:var(--muted); max-width:70ch}
@@ -284,7 +284,7 @@ h1{font-size:1.1rem}
     </div>
     <details id="dResc"><summary id="rescT">Rampa contra escalones</summary>
       <div class="grid"><button data-view="escalones">Ver junto a la escalera</button></div>
-      <table><thead><tr><th>Escalón</th><th>Rampa arriba, cm</th><th>Separación</th></tr></thead><tbody id="rescB"></tbody></table>
+      <table><thead><tr><th>Escalón</th><th>Altura, cm</th><th>Separación</th></tr></thead><tbody id="rescB"></tbody></table>
       <p id="rescN"></p>
     </details>
     <div class="grid"><label class="tog"><input type="checkbox" id="tAutos">Abrir puertas de los autos</label></div>
@@ -1374,11 +1374,12 @@ function cotaResc(y,z,txt,alto){ const [r,x]=rampaLado(y), a=Math.min(z,r), b=Ma
 let rescK='';
 function verResc(){ gResc.visible=$('tResc').checked; const key=kRam+kPiso+kMuro+kEsc; if(key===rescK) return; rescK=key;
   gResc.traverse(o=>{ if(o.geometry && !o.isSprite) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); gResc.clear();
-  const F=rampaEscalones(), nom={a:'tierra actual',p:'rampa del plano'}[kRam]||'trazo '+kRam, mx=F.reduce((a,b)=>b.hi>a.hi ? b : a);
-  F.forEach(({k,ya,yb,z,lo,hi})=>{ if(k<15) cotaResc((ya+yb)/2,z,k+' · '+cmR(lo,hi)+' cm',k%2 ? 0 : 0.24); else [-5.85,LIN+0.02].forEach((y,i)=>cotaResc(y,z,'15 · '+cmR(...Array(2).fill(Math.round((rampaLado(y)[0]-z)*100)))+' cm',i ? 0.24 : 0)); });
+  const F=rampaEscalones(), nom={a:'tierra actual',p:'rampa del plano'}[kRam]||'trazo '+kRam, mx=F.filter(f=>f.k>2).reduce((a,b)=>b.hi>a.hi ? b : a);
+  // letrero: la diferencia justo donde está la cota (centro de la huella; en el 15, junto al 14 y en la esquina sureste)
+  F.forEach(({k,ya,yb,z})=>(k<15 ? [(ya+yb)/2] : [-5.85,LIN+0.02]).forEach((y,i)=>{ const v=Math.round((rampaLado(y)[0]-z)*100); cotaResc(y,z,k+' · '+cmR(v,v)+' cm',(k+i)%2 ? 0 : 0.22); }));
   $('rescT').textContent='Rampa contra escalones · '+nom+(mx.hi>0 ? ', máx. '+mx.hi+' cm' : '');
-  $('rescB').innerHTML=F.map(f=>'<tr><td>'+f.k+(f.k<3 ? ' (cochera)' : '')+'</td><td>'+cmR(f.lo,f.hi)+'</td><td>'+(f.s1<0.12 ? 'junto' : f.s1-f.s0<0.02 ? f.s0.toFixed(2)+' m' : f.s0.toFixed(2)+' a '+f.s1.toFixed(2)+' m')+'</td></tr>').join('');
-  $('rescN').textContent=(kRam==='a' ? 'Contra la tierra junto a la escalera; solo se midió en el lindero, el resto se interpola. ' : '')+(F.some(f=>f.lo<0) ? 'Negativo: queda más abajo que el escalón. ' : '')+'Los dos valores son los extremos de cada huella.'+(kEsc==='c' ? ' El 15 va del escalón 14 a la esquina sureste.' : ''); }
+  $('rescB').innerHTML=F.map(f=>'<tr><td>'+f.k+(f.k<3 ? ' *' : '')+'</td><td>'+cmR(f.lo,f.hi)+'</td><td>'+(f.s1<0.12 ? 'junto' : f.s1-f.s0<0.02 ? f.s0.toFixed(2)+' m' : f.s0.toFixed(2)+' a '+f.s1.toFixed(2)+' m')+'</td></tr>').join('');
+  $('rescN').textContent='* Contra el piso de la cochera, con muro de por medio. '+(kRam==='a' ? 'Contra la tierra junto a la escalera; solo se midió en el lindero, el resto se interpola. ' : '')+(F.some(f=>f.lo<0) ? 'Negativo: queda más abajo que el escalón. ' : '')+'Altura de la rampa sobre la huella, de un extremo al otro del escalón.'+(kEsc==='c' ? ' El 15 va del escalón 14 a la esquina sureste.' : ''); }
 $('tResc').onchange=()=>verResc();
 function applyVis(){
   const up=$('tUpper').checked;
@@ -1447,7 +1448,7 @@ const views = {
   planta: [V(9,12,70),   V(9,12.01,0)],
   sala:   [V(1.0,1.0,1.65), V(6.5,6.5,1.3)],
   terraza:[V(16.5,14.5,1.9), V(9,8,1.0)],
-  escalones:[V(3.4,-6.4,2.6), V(9.4,-3.0,-0.9)]
+  escalones:[V(2.4,-8.4,3.6), V(9.3,-3.3,-1.2)]
 };
 let tween=null;
 function goView(k){
