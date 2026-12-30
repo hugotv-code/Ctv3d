@@ -514,11 +514,11 @@ const AXY={1:0,2:2.55,3:4.96,4:8.27,5:10.57,6:12.08,7:13.72,8:15.22,9:15.63,10:1
 // ===== PLANTA ALTA (nivel ±0.00) =====
 const gm = G.main;
 const T=0.13, Ti=0.11, TT=0.23, TH=0.06;
-slabP(gm,[[0,0],[7.36,0],[7.36,1.24],[9.29,1.24],[9.29,24.63],[0,24.63]],0,0.22,M.floor,[[7.27,8.6,13.14,17.10]]);
+slabP(gm,[[0,0],[7.36,0],[7.36,2.45],[9.29,2.45],[9.29,24.63],[0,24.63]],0,0.22,M.floor,[[7.27,8.6,13.14,17.10]]);
 // Muro poniente de la cochera: mA = actual (eje K, x=10.02); mB = recorrido 0.60 m al oeste (x=9.42), recto
 // desde P13 hasta el muro norte (y=8.27), con P2 en el mismo muro
 const XB=9.42, YB=8.27, mA=new THREE.Group(), mB=new THREE.Group(); gm.add(mA); gm.add(mB);
-slab(gm,[9.29,XB,1.24,8.27],0,0.22,M.floor); slab(mA,[XB,10.02,1.24,YB],0,0.22,M.floor);
+slab(gm,[9.29,XB,2.45,8.27],0,0.22,M.floor); slab(mA,[XB,10.02,2.45,YB],0,0.22,M.floor);
 slab(gm,[9.29,12.62,8.27,15.22],0,0.25,M.floor);
 // Terraza a 0.00 (Corte A): losa de 0.10 y dentellón hasta −0.51 en los bordes
 const terO=new THREE.Group(), terP=new THREE.Group(); gm.add(terO); gm.add(terP);   // terraza: plano (0.00) y propuesta (+0.035 en P14, 1 % hacia el norte)
@@ -742,22 +742,25 @@ mb(3.08,5.85,17.60,18.22,0,2.30); mb(3.08,5.85,10.70,11.25,0,2.30);
 // Escalera de acceso en U (plantas y Corte C): 25 peraltes, del firme (0.00) al patio poniente (−3.80).
 // 1–14 bajan al sur por el tramo este, 15–18 giran en abanico, 19–24 bajan al norte por el tramo oeste; el 25 es el piso del patio.
 // Medido en obra: primer peralte de 10 cm. El láser puesto en el escalón 0 (27 dic 2026) da la huella 15 a −2.13: los peraltes 2 a 15 promedian 14.5 cm. Del 15 al 24 bajan 1.35 m (15 cm cada uno) y el último mide 25 cm (piso a −3.73).
-const ESC={t:(1.24+5.70)/14, y0:1.24, z:k=>k<=0 ? 0 : (k<=15 ? -0.10-0.145*(k-1) : -2.13-0.15*(k-15))};
-const escZ=y=>ESC.z(Math.min(Math.max(Math.ceil((ESC.y0-y)/ESC.t-1e-6),1),14));   // huella del tramo este en y
+// Huellas según la planta baja (lo existente) y el usuario (29 dic): el piso 0.00 termina en el muro sur del taller (y = 2.45, a 2.45 de P13);
+// escalón 1 de 1.09, escalón 2 de 1.07 y 3 a 14 de 0.50. La planta alta dibuja 14 huellas iguales desde y = 1.27: no coincide con lo existente.
+const ESC={ys:[2.45,1.36,0.29,...Array.from({length:12},(_,i)=>0.29-(0.29+5.70)*(i+1)/12)], z:k=>k<=0 ? 0 : (k<=15 ? -0.10-0.145*(k-1) : -2.13-0.15*(k-15))};
+const escZ=y=>{ let k=1; while(k<14 && y<ESC.ys[k]-1e-6) k++; return ESC.z(k); };   // huella del tramo este en y
 const escC=new THREE.Group(), escR=new THREE.Group(); gm.add(escC); gm.add(escR);   // cuadrada (actual) y redonda (plano)
 (function(){
-  const {t,y0}=ESC, F=-4.3;
+  const {ys}=ESC, F=-4.3;
   for(let k=1;k<=14;k++){
-    const ya=y0-k*t, yb=ya+t, z=ESC.z(k), xw=yb>-0.1?7.27:7.41;
+    const ya=ys[k], yb=ys[k-1], z=ESC.z(k), xw=yb>-0.1?7.27:7.41;
     if(yb>-2.88 && ya<0.10){ box(gm,8.41,9.36,ya,yb,F,z,M.step); box(gm,xw,8.41,ya,yb,z-0.2,z,M.step); }   // sobre el nicho del gas: solo losa
     else box(gm,xw,9.36,ya,yb,F,z,M.step);
     stepNum(k,8.40,(ya+yb)/2,z+0.012,gm);
     const pa=Math.max(ya,-5.70), pb=Math.min(yb,-0.11);
     if(pb>pa) box(gm,7.11,7.41,pa,pb,z-0.30,z+0.27,M.wall);      // murete central entre los dos tramos
   }
-  // Vuelta actual (cuadrada): escalones 15 a 18 rectos, con el canto sur sobre el lindero (y = −6.95) y sin muro curvo.
-  // Anchos provisionales, faltan medirlos: 15 = 1.65, 16 y 17 = 0.30, 18 = ancho del tramo oeste.
-  [[15,7.71,9.36],[16,7.41,7.71],[17,7.11,7.41],[18,5.90,7.11]].forEach(([k,a,b])=>{ const z=ESC.z(k); box(escC,a,b,-6.95,-5.70,F,z,M.step); stepNum(k,(a+b)/2,-6.33,z+0.012,escC); });
+  // Vuelta actual: contorno cuadrado con el canto sur sobre el lindero (y = −6.95). Escalones 15 a 18 en triángulo, en abanico desde el murete (7.11, −5.70),
+  // con las líneas de la planta baja: 15–16 llega a la esquina sureste, 16–17 baja recta sobre el eje H y 17–18 llega a la esquina suroeste.
+  { const c=[7.11,-5.70], se=[9.36,-6.95], sm=[7.11,-6.95], so=[5.90,-6.95];
+    [[15,[c,se,[9.36,-5.70]],8.75,-6.02],[16,[c,sm,se],7.75,-6.55],[17,[c,so,sm],6.78,-6.62],[18,[c,[5.90,-5.70],so],6.30,-5.98]].forEach(([k,p,x,y])=>{ const z=ESC.z(k); slabP(escC,p,z,z-F,M.step); stepNum(k,x,y,z+0.012,escC); }); }
   // Vuelta redonda del plano (opción a futuro): va en el grupo escR
   // abanico: arcos del muro curvo (este: centro 7.25,−4.80; oeste: centro 7.25,−5.71)
   const arc=(cx,cy,R,a0,a1,n=8)=>{ const p=[]; for(let i=0;i<=n;i++){ const a=(a0+(a1-a0)*i/n)*Math.PI/180; p.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]); } return p; };
@@ -1088,7 +1091,7 @@ function terrainZ(x,y,act=false,tz=null){
   if(y<LIN){ const z=calleZ(x,y); return Math.hypot(x-AXX.H,y-YREG)<0.95 ? Math.min(z,YR-0.05) : z; }
   let z=terrainZ1(x,y,act);
   if(x>8.9 && x<10.0 && y<(act ? 0 : -4.2)){ const q=act ? 0 : sstep(-5.6,-4.2,y); z=calleZ(x,y)*(1-q)+z*q; }
-  return (x>7.1 && x<9.95 && y>-7.6 && y<1.2) ? Math.min(z,(y<-5.7 ? ESC.z(16) : escZ(y))-0.06) : z;
+  return (x>7.1 && x<9.95 && y>-7.6 && y<2.4) ? Math.min(z,(y<-5.7 ? ESC.z(16) : escZ(y))-0.06) : z;
 }
 function terrainZ1(x,y,act){
   let z0=terrainZ0(x,y);
@@ -1465,7 +1468,7 @@ function tryMove(nx,ny){
   else if(ok(walk.x,ny)){ walk.y=ny; }
 }
 const spots={
-  sala:[3.5,3.0,0.0,0], acceso:[8.3,2.2,0.0,Math.PI], rampa:[13.6,-6.4,-1.35,0], cochera:[13.6,5.5,-0.2,Math.PI],
+  sala:[3.5,3.0,0.0,0], acceso:[8.3,3.4,0.0,Math.PI], rampa:[13.6,-6.4,-1.35,0], cochera:[13.6,5.5,-0.2,Math.PI],
   terraza:[15.0,11.5,0.05,-Math.PI/2], mezz:[6.6,7.0,3.0,0], tap2:[4.4,17.1,2.5,Math.PI/2], tap3:[4.4,11.7,2.5,Math.PI/2],
   r04:[4.8,20.7,-2.4,0], taller:[3.7,10.0,-3.3,0], maq:[10.2,11.5,-2.3,Math.PI/2]
 };
