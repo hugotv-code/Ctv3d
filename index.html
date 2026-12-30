@@ -127,6 +127,10 @@ h1{font-size:1.1rem}
 .sheet .slider{display:flex; gap:10px}
 .sheet .slider input[type=range]{flex:1; width:auto; max-width:none; min-width:0}
 .sub{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+#dResc{font-size:.8rem; border:1px solid var(--line); border-radius:7px; padding:6px 9px}
+#dResc summary{cursor:pointer; font-weight:600} #dResc .grid{margin:7px 0 4px; grid-template-columns:1fr !important}
+#dResc table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums} #dResc th{font-weight:500; color:var(--muted); text-align:right; padding:3px 0}
+#dResc td{text-align:right; padding:2px 0; border-top:1px solid var(--line)} #dResc th:first-child, #dResc td:first-child{text-align:left} #dResc p{margin:6px 0 0; color:var(--muted)}
 .note{margin:0; font-size:.82rem; color:var(--muted); max-width:70ch}
 
 /* pantalla completa: solo el modelo; la barra flota y se oculta sola */
@@ -278,6 +282,11 @@ h1{font-size:1.1rem}
       <button id="bTr4" aria-pressed="false" title="Rampa extendida: del firme frente al eje F, por el sur y el este del registro, hasta el firme de N a casi J; cochera completa a 1 %: 20.6 %">4 · rampa extendida</button>
       <button id="bTr5" aria-pressed="false" title="Recorrido del trazo 3 con firme de N a casi J; los autos del vecino se mueven 3.30 m al este: 18.5 %">5 · este, firme J a N</button>
     </div>
+    <details id="dResc"><summary id="rescT">Rampa contra escalones</summary>
+      <div class="grid"><button data-view="escalones">Ver junto a la escalera</button></div>
+      <table><thead><tr><th>Escalón</th><th>Altura, cm</th><th>Separación</th></tr></thead><tbody id="rescB"></tbody></table>
+      <p id="rescN"></p>
+    </details>
     <div class="grid"><label class="tog"><input type="checkbox" id="tAutos">Abrir puertas de los autos</label></div>
   </section>
 
@@ -304,6 +313,7 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tEquipB"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#7a4aa8"></i>Servicios, planta baja</label>
       <label class="tog"><input type="checkbox" id="tMod"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#d0186b"></i>Modificaciones</label>
       <label class="tog"><input type="checkbox" id="tObra"><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#1257d6"></i>Medido en obra</label>
+      <label class="tog"><input type="checkbox" id="tResc" checked><i aria-hidden="true" style="flex:none;width:12px;height:12px;border-radius:3px;background:#b35400"></i>Rampa contra escalones</label>
     </div>
   </section>
 
@@ -1342,6 +1352,35 @@ function escalaMarcas(){ const a=0.41/Math.max(stage.clientHeight,1)*2*Math.tan(
 
 // ===== UI =====
 const $ = id=>document.getElementById(id);
+// Rampa contra escalones (v54): cuánto queda la rampa arriba de cada huella del tramo este (canto este, x = 9.36), con la opción elegida.
+// Escalones 1 y 2: contra el piso de la cochera, del otro lado del muro. 15: canto este del triángulo, solo con la escalera cuadrada.
+const gResc=new THREE.Group(); G.terrain.add(gResc);
+const cochNivel=y=>'345'.includes(kRam) ? pisoP(y) : interpY(kPiso==='p' ? [RAMP.pts[2],...PCOCH.ramp] : kPiso==='s' ? [RAMP.pts[2],...PSEG.ramp] : RAMP.pts.slice(2),y);
+function rampaLado(y){   // [nivel, x de la orilla]
+  if(y>0) return [cochNivel(y),kMuro==='w' ? XB : 10.02];
+  if(kRam==='a') return [calleZ(9.42,y),9.42]; if(kRam==='p') return [rampZ(y),RAMP.x0];
+  const t=TRAZOS[kRam]; return t.W ? [t.f(t.L+y),interpY(t.W,y)] : [t.en(9.46,y)[0],9.45]; }
+function rampaEscalones(){ const F=[];
+  for(let k=1;k<=(kEsc==='c' ? 15 : 14);k++){ const yb=k===15 ? -5.70 : (k===3 ? -0.01 : ESC.ys[k-1]), ya=k===15 ? LIN+0.01 : ESC.ys[k], z=ESC.z(k), d=[], s=[];
+    for(let i=0;i<=8;i++){ const [r,x]=rampaLado(yb+(ya-yb)*(0.001+0.998*i/8)); d.push(Math.round((r-z)*100)); s.push(x-9.36); }
+    F.push({k,ya,yb,z,lo:Math.min(...d),hi:Math.max(...d),s0:Math.min(...s),s1:Math.max(...s)}); } return F; }
+const cmR=(a,b)=>{ const f=v=>(v<0 ? '−' : '')+Math.abs(v); return a===b ? f(a) : f(a)+' a '+f(b); };
+function cotaResc(y,z,txt,alto){ const [r,x]=rampaLado(y), a=Math.min(z,r), b=Math.max(z,r), xc=x-0.04, m=M.resc=M.resc||mk(0xe07800,{emissive:0x7a3c00});
+  box(gResc,xc-0.013,xc+0.013,y-0.013,y+0.013,a,b,m,false); [a,b].forEach(q=>box(gResc,xc-0.03,xc+0.03,y-0.07,y+0.07,q-0.008,q+0.008,m,false));
+  if(xc>9.5) box(gResc,9.36,xc,y-0.01,y+0.01,z,z+0.012,m,false);
+  const c=document.createElement('canvas'), g=c.getContext('2d'), f='700 40px Inter, Arial, sans-serif'; g.font=f; const w=Math.ceil(g.measureText(txt).width)+24; c.width=w; c.height=56;
+  g.fillStyle='rgba(179,84,0,.95)'; g.beginPath(); g.roundRect ? g.roundRect(1,1,w-2,54,10) : g.rect(1,1,w-2,54); g.fill(); g.font=f; g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,w/2,30);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true})); sp.scale.set(w/56*0.19,0.19,1); sp.position.copy(V(xc,y,b+0.16+alto)); sp.renderOrder=11; gResc.add(sp); }
+let rescK='';
+function verResc(){ gResc.visible=$('tResc').checked; const key=kRam+kPiso+kMuro+kEsc; if(key===rescK) return; rescK=key;
+  gResc.traverse(o=>{ if(o.geometry && !o.isSprite) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); gResc.clear();
+  const F=rampaEscalones(), nom={a:'tierra actual',p:'rampa del plano'}[kRam]||'trazo '+kRam, mx=F.filter(f=>f.k>2).reduce((a,b)=>b.hi>a.hi ? b : a);
+  // letrero: la diferencia justo donde está la cota (centro de la huella; en el 15, junto al 14 y en la esquina sureste)
+  F.forEach(({k,ya,yb,z})=>(k<15 ? [(ya+yb)/2] : [-5.85,LIN+0.005]).forEach((y,i)=>{ const v=Math.round((rampaLado(y)[0]-z)*100); cotaResc(y,z,k+' · '+cmR(v,v)+' cm',(k+i)%2 ? 0 : 0.38); }));
+  $('rescT').textContent='Rampa contra escalones · '+nom+(mx.hi>0 ? ', máx. '+mx.hi+' cm' : '');
+  $('rescB').innerHTML=F.map(f=>'<tr><td>'+f.k+(f.k<3 ? ' *' : '')+'</td><td>'+cmR(f.lo,f.hi)+'</td><td>'+(f.s1<0.12 ? 'junto' : f.s1-f.s0<0.02 ? f.s0.toFixed(2)+' m' : f.s0.toFixed(2)+' a '+f.s1.toFixed(2)+' m')+'</td></tr>').join('');
+  $('rescN').textContent='* Contra el piso de la cochera, con muro de por medio. '+(kRam==='a' ? 'Contra la tierra junto a la escalera; solo se midió en el lindero, el resto se interpola. ' : '')+(F.some(f=>f.lo<0) ? 'Negativo: queda más abajo que el escalón. ' : '')+'Altura de la rampa sobre la huella, de un extremo al otro del escalón.'+(kEsc==='c' ? ' El 15 va del escalón 14 a la esquina sureste.' : ''); }
+$('tResc').onchange=()=>verResc();
 function applyVis(){
   const up=$('tUpper').checked;
   G.main.visible=up; G.roof.visible=up && $('tRoof').checked;
@@ -1350,6 +1389,7 @@ function applyVis(){
   G.mods.visible=$('tMod').checked && up; G.mods.children.forEach(sp=>{ sp.visible=sp.userData.si(); });
   G.labels.children.forEach(sp=>{ sp.visible = (up || !sp.userData.up) && sp.userData.off!==true; });
   G.openLabels.children.forEach(sp=>{ sp.visible = up || !sp.userData.up; });
+  verResc();
 }
 $('tRoof').onchange = applyVis;
 $('tUpper').onchange = applyVis;   // conserva el ángulo de la vista
@@ -1407,16 +1447,18 @@ const views = {
   este:   [V(40,12,6),   V(9,12,1.5)],
   planta: [V(9,12,70),   V(9,12.01,0)],
   sala:   [V(1.0,1.0,1.65), V(6.5,6.5,1.3)],
-  terraza:[V(16.5,14.5,1.9), V(9,8,1.0)]
+  terraza:[V(16.5,14.5,1.9), V(9,8,1.0)],
+  escalones:[V(2.4,-8.4,3.6), V(9.3,-3.3,-1.2)]
 };
 let tween=null;
 function goView(k){
   if(walk.on) exitWalk();
-  const [p,t]=views[k]; tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:900};
+  let [p,t]=views[k]; if(k==='escalones' && camera.aspect<1) p=p.clone().sub(t).multiplyScalar(1.6).add(t);   // en teléfono, más lejos para que quepa la escalera
+  tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:900};
   if(k==='sala' || k==='terraza'){ $('tUpper').checked=true; }
   if(k==='sala'){ $('tRoof').checked=true; }
   if(k==='planta'){ $('tRoof').checked=false; }
-  else if(k!=='sala' && !$('tRoof').checked){ $('tRoof').checked=true; }
+  else if(k!=='sala' && k!=='escalones' && !$('tRoof').checked){ $('tRoof').checked=true; }
   applyVis();
 }
 $('tExt').onchange = e=>extWalls.forEach(g=>g.visible=e.target.checked);
