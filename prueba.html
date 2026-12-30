@@ -1376,7 +1376,7 @@ function verResc(){ gResc.visible=$('tResc').checked; const key=kRam+kPiso+kMuro
   gResc.traverse(o=>{ if(o.geometry && !o.isSprite) o.geometry.dispose(); if(o.isSprite){ o.material.map.dispose(); o.material.dispose(); } }); gResc.clear();
   const F=rampaEscalones(), nom={a:'tierra actual',p:'rampa del plano'}[kRam]||'trazo '+kRam, mx=F.filter(f=>f.k>2).reduce((a,b)=>b.hi>a.hi ? b : a);
   // letrero: la diferencia justo donde está la cota (centro de la huella; en el 15, junto al 14 y en la esquina sureste)
-  F.forEach(({k,ya,yb,z})=>(k<15 ? [(ya+yb)/2] : [-5.85,LIN+0.02]).forEach((y,i)=>{ const v=Math.round((rampaLado(y)[0]-z)*100); cotaResc(y,z,k+' · '+cmR(v,v)+' cm',(k+i)%2 ? 0 : 0.22); }));
+  F.forEach(({k,ya,yb,z})=>(k<15 ? [(ya+yb)/2] : [-5.85,LIN+0.005]).forEach((y,i)=>{ const v=Math.round((rampaLado(y)[0]-z)*100); cotaResc(y,z,k+' · '+cmR(v,v)+' cm',(k+i)%2 ? 0 : 0.38); }));
   $('rescT').textContent='Rampa contra escalones · '+nom+(mx.hi>0 ? ', máx. '+mx.hi+' cm' : '');
   $('rescB').innerHTML=F.map(f=>'<tr><td>'+f.k+(f.k<3 ? ' *' : '')+'</td><td>'+cmR(f.lo,f.hi)+'</td><td>'+(f.s1<0.12 ? 'junto' : f.s1-f.s0<0.02 ? f.s0.toFixed(2)+' m' : f.s0.toFixed(2)+' a '+f.s1.toFixed(2)+' m')+'</td></tr>').join('');
   $('rescN').textContent='* Contra el piso de la cochera, con muro de por medio. '+(kRam==='a' ? 'Contra la tierra junto a la escalera; solo se midió en el lindero, el resto se interpola. ' : '')+(F.some(f=>f.lo<0) ? 'Negativo: queda más abajo que el escalón. ' : '')+'Altura de la rampa sobre la huella, de un extremo al otro del escalón.'+(kEsc==='c' ? ' El 15 va del escalón 14 a la esquina sureste.' : ''); }
@@ -1453,7 +1453,8 @@ const views = {
 let tween=null;
 function goView(k){
   if(walk.on) exitWalk();
-  const [p,t]=views[k]; tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:900};
+  let [p,t]=views[k]; if(k==='escalones' && camera.aspect<1) p=p.clone().sub(t).multiplyScalar(1.6).add(t);   // en teléfono, más lejos para que quepa la escalera
+  tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:900};
   if(k==='sala' || k==='terraza'){ $('tUpper').checked=true; }
   if(k==='sala'){ $('tRoof').checked=true; }
   if(k==='planta'){ $('tRoof').checked=false; }
