@@ -252,6 +252,17 @@ h1{font-size:1.1rem}
       <button id="bEscC" aria-pressed="true" title="Como está construida: escalones 15 a 18 rectos, hasta el lindero">Cuadrada (actual)</button>
       <button id="bEscR" aria-pressed="false" title="Como en el plano: vuelta con muro curvo, opción a futuro">Redonda (plano)</button>
     </div>
+    <div class="sub">Escalera al cuarto de máquinas</div>
+    <div class="grid seg">
+      <button id="bPlF" aria-pressed="true" title="Como en el plano: escalera de concreto, fija">Fija (plano)</button>
+      <button id="bPl10" aria-pressed="false" title="Propuesta: escalones 1 a 10 abatibles contra el muro de carga">Plegable, 10</button>
+      <button id="bPl11" aria-pressed="false" title="Propuesta: escalones 1 a 11 abatibles contra el muro de carga">Plegable, 11</button>
+    </div>
+    <div class="grid seg">
+      <button id="bPlAb" aria-pressed="true" title="Escalones abajo: escalera normal">Abajo</button>
+      <button id="bPlAr" aria-pressed="false" title="Escalones levantados contra el muro: pasillo libre del descanso al cuarto de máquinas">Levantados</button>
+    </div>
+    <div class="grid"><button id="bPlVer">Ver la escalera plegable</button></div>
     <div class="slider"><label for="sTerrain">Opacidad terreno</label><input type="range" id="sTerrain" min="0" max="100" value="78"><output id="oTerrain">78%</output></div>
   </section>
 
@@ -323,6 +334,7 @@ h1{font-size:1.1rem}
     <p class="note">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho (o dos dedos) para desplazar · gira dos dedos en círculo para rotar la vista.</p>
     <p class="note">Modelo aproximado: muros, losas y cubiertas se reconstruyeron de las plantas, fachadas y cortes. Faltan cancelería, mobiliario, topografía exacta y acabados. Los niveles de terreno se interpolaron de los cortes.</p>
     <p class="note">Calle y rampa de tierra: levantamiento con nivel láser del 27 y 28 de diciembre de 2026. Entre puntos se interpola; las curvas del firme son de la foto satelital y la altura de la malla es supuesta. En Cochera, "Rampa" cambia entre la tierra actual y la rampa del plano (−1.50 en el lindero).</p>
+    <p class="note">Escalera al cuarto de máquinas (propuesta, 1 de enero de 2027): en Capas se elige la escalera fija del plano o los escalones 1 a 10 u 11 abatibles contra el muro de carga, abajo o levantados. Herrajes, espesores y pesos son estimados rápidos, sin cálculo.</p>
   </section>
 </div>
 </div>
@@ -940,11 +952,77 @@ function stepNum(n,x,y,z,grp){
 }
 const RISER=(NPT-ZB)/17, TREAD=0.30, YS=18.24;
 slab(ge,[7.21,8.68,15.22,18.30],ZB,0.28,M.conc);
-hollowStair(ge,{n:17,t:TREAD,r:RISER,z0:ZB,s0:YS,c0:7.27,c1:8.6,th:0.17,dir:'S'});
+const escFija=new THREE.Group(); ge.add(escFija);   // v55: la escalera del plano, fija (concreto)
+hollowStair(escFija,{n:17,t:TREAD,r:RISER,z0:ZB,s0:YS,c0:7.27,c1:8.6,th:0.17,dir:'S'});
 for(let n=1;n<=17;n++){
   const ya=YS-n*TREAD, yb=YS-(n-1)*TREAD, top=ZB+n*RISER;
-  stepNum(n,7.93,(ya+yb)/2,top+0.012,ge);
+  stepNum(n,7.93,(ya+yb)/2,top+0.012,escFija);
 }
+// ===== v55: ESCALERA PLEGABLE AL CUARTO DE MÁQUINAS (propuesta, magenta) =====
+// Escalones 1 a N abatibles (N = 10 u 11): bisagra en el muro de carga (eje H), apoyo en un ángulo del muro este del nicho (x 8.68),
+// unidos por su orilla libre con una barra de enlace (paralelogramo: suben todos juntos), dos pistones de gas en el muro,
+// manivela con cable arriba junto al hueco y manija en el descanso. Pasador que los traba abajo, seguro arriba, llave.
+// Los escalones N+1 a 17 quedan fijos, de acero: ángulo en el muro de carga y larguero al este (el muro del nicho termina en y = 15.21).
+// Medidas rápidas, no de cálculo: huella de acero de 5 cm, ancho de huella 1.29 (x 7.29 a 8.58), larguero de 15 cm.
+let kPleg='f', kPlegUp=false;
+const escPleg={};
+M.mod=M.mod||mk(0xd0186b,{roughness:.5});
+function barra(g,a,b,r,mat){   // cilindro entre dos puntos [x,y,z]
+  const A=V(...a), B=V(...b), d=B.clone().sub(A), L=d.length();
+  const m=addMesh(g,new THREE.CylinderGeometry(r,r,L,10),mat,false);
+  m.position.copy(A.clone().add(B).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m;
+}
+function buildPleg(N){
+  const g=new THREE.Group(), abajo=new THREE.Group(), arriba=new THREE.Group(); ge.add(g); g.add(abajo); g.add(arriba);
+  const x0=7.29, x1=8.58, W=x1-x0, t=0.05;
+  const ya=n=>YS-n*TREAD, yb=n=>YS-(n-1)*TREAD, ym=n=>YS-(n-0.5)*TREAD, zt=n=>ZB+n*RISER;
+  // escalones fijos N+1 a 17, de acero
+  for(let n=N+1;n<=17;n++){
+    box(g,x0,x1,ya(n)+0.005,yb(n)-0.005,zt(n)-t,zt(n),M.step); stepNum(n,7.93,ym(n),zt(n)+0.012,g);
+    box(g,7.27,x0,ya(n)+0.03,yb(n)-0.03,zt(n)-0.12,zt(n)-t,M.steel);   // ángulo en el muro de carga
+  }
+  // larguero este de los fijos: de la punta del muro del nicho (y = 15.24) a la losa de arriba (y = 13.14)
+  const zl=y=>ZB+(YS-y)/TREAD*RISER-t;
+  losaY(g,8.58,8.655,[[15.24,zl(15.24)],[13.14,zl(13.14)],[13.14,zl(13.14)-0.15],[15.24,zl(15.24)-0.15]],M.steel);
+  // escalones abatibles 1 a N
+  for(let n=1;n<=N;n++){
+    box(abajo,x0,x1,ya(n)+0.005,yb(n)-0.005,zt(n)-t,zt(n),M.mod); stepNum(n,7.93,ym(n),zt(n)+0.012,abajo);
+    box(arriba,x0,x0+t,ya(n)+0.005,yb(n)-0.005,zt(n),zt(n)+W,M.mod);          // levantado: parado contra el muro de carga
+    barra(g,[7.30,ya(n)+0.02,zt(n)-0.025],[7.30,yb(n)-0.02,zt(n)-0.025],0.016,M.steel);   // bisagra en el muro
+    if(ya(n)>=15.2) box(g,8.58,8.605,ya(n)+0.03,yb(n)-0.03,zt(n)-0.12,zt(n)-t,M.steel);   // ángulo de apoyo en el muro del nicho
+  }
+  // barra de enlace en la orilla libre (suben todos juntos)
+  barra(abajo,[8.52,ym(1),zt(1)-0.08],[8.52,ym(N),zt(N)-0.08],0.02,M.steel);
+  barra(arriba,[x0+t+0.03,ym(1),zt(1)+W-0.06],[x0+t+0.03,ym(N),zt(N)+W-0.06],0.02,M.steel);
+  // dos pistones de gas anclados al muro de carga
+  [3,N-2].forEach(k=>{ const A=[7.235,ym(k),zt(k)-0.55];
+    barra(abajo,A,[7.62,ym(k),zt(k)-0.06],0.018,M.mull); barra(arriba,A,[x0+t+0.01,ym(k),zt(k)+0.30],0.018,M.mull); });
+  // manija en el descanso (orilla del escalón 1)
+  box(abajo,7.80,8.10,yb(1),yb(1)+0.03,zt(1)-0.10,zt(1)-0.06,M.steel);
+  box(arriba,x0+t,x0+t+0.03,yb(1)-0.03,yb(1),zt(1)+0.50,zt(1)+0.80,M.steel);
+  // manivela arriba, en el barandal del lado norte del hueco, con cable y polea bajo la losa
+  box(g,7.34,7.50,17.12,17.20,NPT+0.75,NPT+0.95,M.steel);
+  barra(g,[7.42,17.16,NPT+0.80],[7.42,17.16,-0.30],0.006,M.mull);
+  barra(abajo,[7.42,17.16,-0.30],[8.52,ym(6),zt(6)-0.08],0.006,M.mull);
+  barra(arriba,[7.42,17.16,-0.30],[x0+t+0.03,ym(6),zt(6)+W-0.06],0.006,M.mull);
+  // barandal de cristal en los lados oeste y norte del hueco de la planta alta
+  box(g,7.225,7.265,13.14,17.10,NPT,NPT+0.90,M.glass,false); box(g,7.21,7.28,13.14,17.12,NPT+0.90,NPT+0.95,M.steel);
+  box(g,7.27,8.60,17.10,17.14,NPT,NPT+0.90,M.glass,false); box(g,7.21,8.66,17.10,17.16,NPT+0.90,NPT+0.95,M.steel);
+  // etiquetas
+  const topN=zt(N)+W, asoma=Math.round((topN-NPT)*100);
+  tagSprite('Barandal: tapa el escalón '+N+' levantado, que asoma '+asoma+' cm',7.5,15.4,NPT+1.25,false,arriba);
+  tagSprite('Manivela y cable, desde arriba',7.42,17.6,NPT+1.2,false,g);
+  tagSprite('Manija, desde el descanso',7.95,18.75,zt(1)+0.35,false,g);
+  tagSprite('Pistones de gas y barra de enlace',7.6,ym(Math.round(N/2)),zt(Math.round(N/2))+0.5,false,abajo);
+  const f=N+1, libre=(zt(f)-t-ZC).toFixed(2), libreB=(zt(f)-t-ZB).toFixed(2);
+  tagSprite(libre+' libres bajo el escalón '+f+' sobre el piso −2.60 ('+libreB+' desde −2.80)',7.93,ym(f),ZC+1.15,false,arriba);
+  tagSprite('Escalón de 20 cm: descanso −2.80, cuarto −2.60',7.6,15.22,ZB+0.45,false,arriba);
+  tagSprite('Pasillo libre de 1.25 m',8.0,16.9,ZB+1.0,false,arriba);
+  let k=f; while(k<17 && ZB+(YS-ym(k))/TREAD*RISER-t-0.15-ZC<2.0) k++;
+  tagSprite('Bajo el larguero este: 2.0 m a partir del escalón '+k,8.9,ym(k),ZC+1.6,false,arriba);
+  g.visible=false; escPleg[N]={g,abajo,arriba};
+}
+buildPleg(10); buildPleg(11);
 
 // ===== CUBIERTAS =====
 // Proyección de cubierta del plano 02: sur sesgado respecto a la fachada, cubre la terraza completa
@@ -1326,7 +1404,7 @@ G.equip.visible=false;
 const MODS=[['V6 nueva',10.87,11.27,3.10,()=>true],['Muro 60 cm',9.42,2.6,2.6,()=>kMuro==='w'],['P13 30 cm',13.3,0,2.3,()=>kMuro==='w'],
  ['Piso cochera',12.6,5.25,0.1,()=>kPiso!=='o'],['Barra con ruedas',15.1,7.9,0.95,()=>true],['Piso terraza',15.2,14.1,0.1,()=>kPiso==='p'],
  ['Escalera cuadrada',7.4,-6.33,ESC.z(17),()=>kEsc==='c'],['Firme prolongado',13.6,-11.5,-2.0,()=>'1235'.includes(kRam)],['Umbral −0.05',12.0,0,-0.05,()=>'345'.includes(kRam)],
- ['Rampa extendida',9.6,-11.2,TRAZOS[4].niv(9.6,-11.2),()=>kRam==='4'],['Firme de J a N',11.6,-4.6,TRAZOS[4].niv(11.6,-4.6),()=>'45'.includes(kRam)],['Autos del vecino al este',19.4,-13.1,-0.6,()=>kRam==='5']];
+ ['Rampa extendida',9.6,-11.2,TRAZOS[4].niv(9.6,-11.2),()=>kRam==='4'],['Firme de J a N',11.6,-4.6,TRAZOS[4].niv(11.6,-4.6),()=>'45'.includes(kRam)],['Autos del vecino al este',19.4,-13.1,-0.6,()=>kRam==='5'],['Escalera plegable',7.93,16.6,-1.2,()=>kPleg!=='f']];
 // Niveles medidos en obra que no coinciden con la planta (azul): no son cambios de diseño, son correcciones al plano
 const OBRA=[['Taller norte','−3.44 · plano −3.69',3.6,15.6,zTal(15.6)],['Taller sur','−3.59 · plano −3.79',3.6,4.8,zTal(4.8)],
  ['Patio','−3.80 · plano −4.00',3.2,0.2,-3.80],['Recámara 04 y descanso','−2.80 · plano −2.88',4.7,20.7,ZB],
@@ -1415,6 +1493,16 @@ function setRampa(k){ kRam=k; if('345'.includes(k) && kPiso!=='p') setCochera('p
   if(lRam) lRam.userData.off=k!=='p'; $('bRamA').setAttribute('aria-pressed',String(k==='a')); $('bRamP').setAttribute('aria-pressed',String(k==='p')); applyVis(); }
 [1,2,3,4,5].forEach(i=>$('bTr'+i).onclick=()=>setRampa(String(i))); $('bRamA').onclick=()=>setRampa('a'); $('bRamP').onclick=()=>setRampa('p');
 $('bEscC').onclick=()=>setEscalera('c'); $('bEscR').onclick=()=>setEscalera('r');
+// v55: escalera plegable al cuarto de máquinas
+function setPleg(k=kPleg,up=kPlegUp){ kPleg=k; kPlegUp=up;
+  escFija.visible=k==='f'; [10,11].forEach(N=>{ const e=escPleg[N]; e.g.visible=k===String(N); e.abajo.visible=!up; e.arriba.visible=up; });
+  [['bPlF','f'],['bPl10','10'],['bPl11','11']].forEach(([id,v])=>$(id).setAttribute('aria-pressed',String(k===v)));
+  $('bPlAb').setAttribute('aria-pressed',String(k!=='f' && !up)); $('bPlAr').setAttribute('aria-pressed',String(k!=='f' && up));
+  if(typeof refreshActive==='function' && walk.on) refreshActive(); applyVis(); }
+$('bPlF').onclick=()=>setPleg('f',false); $('bPl10').onclick=()=>setPleg('10'); $('bPl11').onclick=()=>setPleg('11');
+$('bPlAb').onclick=()=>setPleg(kPleg==='f'?'10':kPleg,false); $('bPlAr').onclick=()=>setPleg(kPleg==='f'?'10':kPleg,true);
+$('bPlVer').onclick=()=>{ if(kPleg==='f') setPleg('10',true); $('tUpper').checked=true; $('tExist').checked=true; G.exist.visible=true;
+  $('sCutX').value=8.6; vcut='E'; vcutUpdate(); flyTo(V(14.2,17.6,-0.2),V(7.8,15.9,-1.5)); applyVis(); };
 function setCochera(piso=kPiso,muro=kMuro){
   kPiso=piso; kMuro=muro;
   const o=piso==='o', p=piso==='p', s=piso==='s', w=muro==='w'?1:0;
