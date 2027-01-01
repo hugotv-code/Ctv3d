@@ -106,6 +106,7 @@ h1{font-size:1.1rem}
 .dockb:hover{color:var(--fg)}
 .dockb[aria-expanded="true"], .dockb[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent); border:0}
 
+@media (max-width:480px){ .dockb{font-size:.62rem; padding-inline:0} #dock{padding-inline:6px} }
 #scrim{display:none; position:absolute; inset:0; z-index:4; background:rgba(0,0,0,.10)}
 #app.sheetopen #scrim{display:block}
 #panel{position:absolute; inset:0; z-index:5; pointer-events:none}
@@ -126,6 +127,7 @@ h1{font-size:1.1rem}
 .sheet .tog input{width:18px; height:18px}
 .sheet .slider{display:flex; gap:10px}
 .sheet .slider input[type=range]{flex:1; width:auto; max-width:none; min-width:0}
+.sheet .una{grid-template-columns:1fr} .sheet .g3{grid-template-columns:repeat(3,1fr)}
 .sub{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 #dResc{font-size:.8rem; border:1px solid var(--line); border-radius:7px; padding:6px 9px}
 #dResc summary{cursor:pointer; font-weight:600} #dResc .grid{margin:7px 0 4px; grid-template-columns:1fr !important}
@@ -180,7 +182,7 @@ h1{font-size:1.1rem}
   .sheet .seg button:focus-visible{outline-offset:-2px} #app.fs{grid-template-rows:0 minmax(0,1fr)}
   .sheet .tog{min-height:25px; padding:1px 2px; border:0; background:none; font-size:.79rem; line-height:1.2} .sheet .tog:hover{color:var(--accent)}
   .sheet .tog input{width:15px; height:15px; flex:none}
-  #sh-coch .grid:last-child{grid-template-columns:1fr}
+  #sh-coch .grid:last-child, .sheet .una{grid-template-columns:1fr}
   .sheet .slider{font-size:.77rem} .slider output{min-width:3.2em}
   #oCutX{min-width:5.6em !important}
   .note{font-size:.76rem}
@@ -234,7 +236,7 @@ h1{font-size:1.1rem}
     <div class="grid">
       <button data-view="planta">Planta</button><button data-view="iso">Isométrica</button><button data-view="sala">Sala</button><button data-view="terraza">Terraza</button>
       <button data-view="norte">Norte</button><button data-view="sur">Sur</button><button data-view="este">Este</button><button data-view="oeste">Oeste</button>
-      <button data-view="escalones" class="v2">Escalera de acceso</button><button data-view="maq" class="v2" title="Corte desde el este: la escalera al cuarto de máquinas, fija o plegable según Capas">Escalera a máquinas</button>
+      <button data-view="escalones" class="v2">Escalera de acceso</button><button data-view="maq" class="v2" title="Corte desde el este: la escalera al cuarto de máquinas, fija o plegable según Escaleras">Escalera a máquinas</button>
     </div>
   </section>
 
@@ -248,22 +250,6 @@ h1{font-size:1.1rem}
       <label class="tog"><input type="checkbox" id="tExt" checked>Muros exteriores</label>
       <label class="tog"><input type="checkbox" id="tAxes">Ejes</label>
     </div>
-    <div class="sub">Escalera de acceso</div>
-    <div class="grid seg">
-      <button id="bEscC" aria-pressed="true" title="Como está construida: escalones 15 a 18 rectos, hasta el lindero">Cuadrada (actual)</button>
-      <button id="bEscR" aria-pressed="false" title="Como en el plano: vuelta con muro curvo, opción a futuro">Redonda (plano)</button>
-    </div>
-    <div class="sub">Escalera al cuarto de máquinas</div>
-    <div class="grid seg">
-      <button id="bPlF" aria-pressed="true" title="Como en el plano: escalera de concreto, fija">Fija (plano)</button>
-      <button id="bPl10" aria-pressed="false" title="Propuesta: escalones 1 a 10 abatibles contra el muro de carga">Plegable, 10</button>
-      <button id="bPl11" aria-pressed="false" title="Propuesta: escalones 1 a 11 abatibles contra el muro de carga">Plegable, 11</button>
-    </div>
-    <div class="grid seg">
-      <button id="bPlAb" aria-pressed="true" title="Escalones abajo: escalera normal">Abajo</button>
-      <button id="bPlAr" aria-pressed="false" title="Escalones levantados contra el muro: pasillo libre del descanso al cuarto de máquinas">Levantados</button>
-    </div>
-    <div class="grid"><button id="bPlVer">Ver la escalera plegable</button></div>
     <div class="slider"><label for="sTerrain">Opacidad terreno</label><input type="range" id="sTerrain" min="0" max="100" value="78"><output id="oTerrain">78%</output></div>
   </section>
 
@@ -302,6 +288,24 @@ h1{font-size:1.1rem}
     <div class="grid"><label class="tog"><input type="checkbox" id="tAutos">Abrir puertas de los autos</label></div>
   </section>
 
+  <section class="sheet" id="sh-esc" role="dialog" aria-label="Escaleras">
+    <div class="shead"><i class="grab"></i><h2>Escaleras</h2><button class="sx" aria-label="Cerrar">✕</button></div>
+    <div class="sub">Escalera de acceso</div>
+    <div class="grid seg">
+      <button id="bEscC" aria-pressed="true" title="Como está construida: escalones 15 a 18 rectos, hasta el lindero">Cuadrada (actual)</button>
+      <button id="bEscR" aria-pressed="false" title="Como en el plano: vuelta con muro curvo, opción a futuro">Redonda (plano)</button>
+    </div>
+    <div class="grid una"><button data-view="escalones">Ver la escalera de acceso</button></div>
+    <div class="sub">Escalera al cuarto de máquinas</div>
+    <div class="grid seg g3">
+      <button id="bPlF" aria-pressed="true" title="Como en el plano: escalera de concreto, fija">Fija (plano)</button>
+      <button id="bPl10" aria-pressed="false" title="Propuesta: escalones 1 a 10 abatibles contra el muro de carga">Plegable, 10</button>
+      <button id="bPl11" aria-pressed="false" title="Propuesta: escalones 1 a 11 abatibles contra el muro de carga">Plegable, 11</button>
+    </div>
+    <div class="grid una"><label class="tog" title="Escalones levantados contra el muro: pasillo libre del descanso al cuarto de máquinas. Sin marcar: abajo, escalera normal"><input type="checkbox" id="tPlUp">Escalones levantados</label></div>
+    <div class="grid una"><button id="bPlVer">Ver la escalera plegable</button></div>
+  </section>
+
   <section class="sheet" id="sh-cortes" role="dialog" aria-label="Cortes">
     <div class="shead"><i class="grab"></i><h2>Cortes</h2><button class="sx" aria-label="Cerrar">✕</button></div>
     <div class="sub">Corte vertical</div>
@@ -336,7 +340,7 @@ h1{font-size:1.1rem}
     <p class="note">Arrastra para orbitar · rueda o pellizco para acercar · clic derecho (o dos dedos) para desplazar · gira dos dedos en círculo para rotar la vista.</p>
     <p class="note">Modelo aproximado: muros, losas y cubiertas se reconstruyeron de las plantas, fachadas y cortes. Faltan cancelería, mobiliario, topografía exacta y acabados. Los niveles de terreno se interpolaron de los cortes.</p>
     <p class="note">Calle y rampa de tierra: levantamiento con nivel láser del 27 y 28 de diciembre de 2026. Entre puntos se interpola; las curvas del firme son de la foto satelital y la altura de la malla es supuesta. En Cochera, "Rampa" cambia entre la tierra actual y la rampa del plano (−1.50 en el lindero).</p>
-    <p class="note">Escalera al cuarto de máquinas (propuesta, 1 de enero de 2027): en Capas se elige la escalera fija del plano o los escalones 1 a 10 u 11 abatibles contra el muro de carga, abajo o levantados. Con la plegable va el descanso alargado 60 cm hacia el cuarto, a −2.80 (modificación al plano, en magenta). Herrajes, espesores y pesos son estimados rápidos, sin cálculo.</p>
+    <p class="note">Escalera al cuarto de máquinas (propuesta, 1 de enero de 2027): en Escaleras se elige la escalera fija del plano o los escalones 1 a 10 u 11 abatibles contra el muro de carga, abajo o levantados. Con la plegable va el descanso alargado 60 cm hacia el cuarto, a −2.80 (modificación al plano, en magenta). Herrajes, espesores y pesos son estimados rápidos, sin cálculo.</p>
   </section>
 </div>
 </div>
@@ -346,6 +350,7 @@ h1{font-size:1.1rem}
   <button class="dockb" data-sheet="sh-vistas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5"/></svg><span>Vistas</span></button>
   <button class="dockb" data-sheet="sh-capas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 16.5l9 5 9-5"/></svg><span>Capas</span></button>
   <button class="dockb" data-sheet="sh-coch" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5v-4l2.2-1L7.2 7.5h9.6l2 4 2.2 1v4z M5.2 11.5h13.6"/><circle cx="7.5" cy="16.8" r="1.7"/><circle cx="16.5" cy="16.8" r="1.7"/></svg><span>Cochera</span></button>
+  <button class="dockb" data-sheet="sh-esc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21V20H7.5"/></svg><span>Escaleras</span></button>
   <button class="dockb" data-sheet="sh-cortes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M12 3v18" stroke-dasharray="2.2 2"/></svg><span>Cortes</span></button>
   <button class="dockb" data-sheet="sh-etiq" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><span>Etiquetas</span></button>
   <button class="dockb solo-ancha" data-sheet="sh-info" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5 M12 7.6v.1"/></svg><span>Acerca de</span></button>
@@ -1511,10 +1516,10 @@ $('bEscC').onclick=()=>setEscalera('c'); $('bEscR').onclick=()=>setEscalera('r')
 function setPleg(k=kPleg,up=kPlegUp){ kPleg=k; kPlegUp=up;
   escFija.visible=losaCuarto.visible=k==='f'; descLargo.visible=k!=='f'; [10,11].forEach(N=>{ const e=escPleg[N]; e.g.visible=k===String(N); e.abajo.visible=!up; e.arriba.visible=up; });
   [['bPlF','f'],['bPl10','10'],['bPl11','11']].forEach(([id,v])=>$(id).setAttribute('aria-pressed',String(k===v)));
-  $('bPlAb').setAttribute('aria-pressed',String(k!=='f' && !up)); $('bPlAr').setAttribute('aria-pressed',String(k!=='f' && up));
+  $('tPlUp').checked=k!=='f' && up;
   if(typeof refreshActive==='function' && walk.on) refreshActive(); applyVis(); }
 $('bPlF').onclick=()=>setPleg('f',false); $('bPl10').onclick=()=>setPleg('10'); $('bPl11').onclick=()=>setPleg('11');
-$('bPlAb').onclick=()=>setPleg(kPleg==='f'?'10':kPleg,false); $('bPlAr').onclick=()=>setPleg(kPleg==='f'?'10':kPleg,true);
+$('tPlUp').onchange=e=>setPleg(kPleg==='f'?'10':kPleg,e.target.checked);   // con la fija, marcarlo pasa a la plegable de 10
 $('bPlVer').onclick=()=>{ if(kPleg==='f') setPleg('10',true); $('tUpper').checked=true; $('tExist').checked=true; G.exist.visible=true;
   $('sCutX').value=8.6; vcut='E'; vcutUpdate(); flyTo(V(14.2,17.6,-0.2),V(7.8,15.9,-1.5)); applyVis(); };
 function setCochera(piso=kPiso,muro=kMuro){
@@ -1774,7 +1779,7 @@ openers.forEach(b=>b.addEventListener('click',()=>{ if(ancha.matches){ irA(b.dat
 document.querySelectorAll('.sx').forEach(b=>b.addEventListener('click',closeSheet));
 $('scrim').addEventListener('click',closeSheet);
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',closeSheet));
-$('bWalk').addEventListener('click',closeSheet);
+$('bWalk').addEventListener('click',closeSheet); $('bPlVer').addEventListener('click',closeSheet);
 
 // Pantalla completa: API real si el visor la permite; si no, ocupa todo el marco de la página.
 let pseudo=false;
